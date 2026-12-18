@@ -67,6 +67,8 @@ describe('differences', () => {
     // East of the meridian the sun peaks before the clock reaches noon.
     expect(formatSolarNoon(12.5)).toBe('11:47:30');
     expect(formatSolarNoon(-30)).toBe('12:30:00');
+    // Sun is 16 min ahead of the mean sun: apparent noon comes 16 min earlier.
+    expect(formatSolarNoon(0, 16)).toBe('11:44:00');
   });
 });
 

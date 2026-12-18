@@ -9,6 +9,7 @@ import {
   calculateDistance,
   getAdjustmentMinutes,
   getClosestTimezones,
+  getEquationOfTimeMinutes,
   getExactTime,
   getNearestCity,
   getSolarOffsetMinutes,
@@ -234,5 +235,36 @@ describe('geography helpers', () => {
     expect(getNearestCity({ lat: -26.2, lng: 28.05 }).name).toBe(
       'Johannesburg'
     );
+  });
+});
+
+describe('equation of time', () => {
+  test('is about -14 min around Feb 11', () => {
+    const eot = getEquationOfTimeMinutes(new Date('2024-02-11T12:00:00Z'));
+    expect(eot).toBeGreaterThan(-14.9);
+    expect(eot).toBeLessThan(-13.5);
+  });
+
+  test('is about +16 min around Nov 3', () => {
+    const eot = getEquationOfTimeMinutes(new Date('2024-11-03T12:00:00Z'));
+    expect(eot).toBeGreaterThan(15.7);
+    expect(eot).toBeLessThan(16.9);
+  });
+
+  test('is near zero around Apr 15 and Dec 25', () => {
+    expect(
+      Math.abs(getEquationOfTimeMinutes(new Date('2024-04-15T12:00:00Z')))
+    ).toBeLessThan(0.7);
+    expect(
+      Math.abs(getEquationOfTimeMinutes(new Date('2024-12-25T12:00:00Z')))
+    ).toBeLessThan(0.7);
+  });
+
+  test('apparent time is mean solar time plus the equation of time', () => {
+    const now = new Date('2024-11-03T12:00:00Z');
+    const result = getExactTime({ lat: 0, lng: 15 }, now);
+    const diffMinutes = (result.apparentTime - result.exactTime) / 60000;
+    expect(diffMinutes).toBeCloseTo(result.equationOfTimeMinutes, 3);
+    expect(formatClock(result.exactTime)).toBe('13:00:00');
   });
 });

@@ -76,6 +76,28 @@ export const getAdjustmentMinutes = coordinates => {
   return getSolarOffsetMinutes(coordinates) - zone.offset * 60;
 };
 
+const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+
+// Equation of time in minutes (apparent minus mean solar time), using
+// Spencer's 1971 Fourier fit; accurate to roughly 30 s. Positive means the
+// sun is ahead of the mean sun (about +16 min in early November, about
+// -14 min in mid February). Depends on the UTC date only, not on location.
+export const getEquationOfTimeMinutes = (now = new Date()) => {
+  const yearStart = Date.UTC(now.getUTCFullYear(), 0, 1);
+  const dayOfYear = (now.getTime() - yearStart) / MS_PER_DAY; // 0-based, fractional
+  const daysInYear =
+    (Date.UTC(now.getUTCFullYear() + 1, 0, 1) - yearStart) / MS_PER_DAY;
+  const b = (2 * Math.PI * dayOfYear) / daysInYear;
+  return (
+    229.18 *
+    (0.000075 +
+      0.001868 * Math.cos(b) -
+      0.032077 * Math.sin(b) -
+      0.014615 * Math.cos(2 * b) -
+      0.040849 * Math.sin(2 * b))
+  );
+};
+
 export const getNearestCity = coordinates => {
   const { lat, lng } = normalizeCoordinates(coordinates);
   return CITIES.reduce(
@@ -105,12 +127,17 @@ export const getExactTime = (coordinates, now = new Date()) => {
   const timezone = getTimezone(location);
   const solarOffsetMinutes = getSolarOffsetMinutes(location);
   const adjustmentMinutes = solarOffsetMinutes - timezone.offset * 60;
+  const equationOfTimeMinutes = getEquationOfTimeMinutes(now);
   const adjustmentMilliseconds = Math.round(adjustmentMinutes * MS_PER_MINUTE);
 
   return {
     now,
-    // Sun-accurate local time at this exact longitude.
+    // Mean solar time at this exact longitude (no equation of time).
     exactTime: shiftUtc(now, solarOffsetMinutes),
+    // Apparent ("true", sundial) solar time: mean solar time plus the
+    // equation of time.
+    apparentTime: shiftUtc(now, solarOffsetMinutes + equationOfTimeMinutes),
+    equationOfTimeMinutes,
     // What a normal clock on the wall would say in this zone.
     standardTime: shiftUtc(now, timezone.offset * 60),
     timezone,
@@ -135,6 +162,7 @@ if (typeof window !== 'undefined') {
     calculateDistance,
     getAdjustmentMinutes,
     getClosestTimezones,
+    getEquationOfTimeMinutes,
     getExactTime,
     getNearestCity,
     getSolarOffsetMinutes,

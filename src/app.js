@@ -2,6 +2,7 @@ import { DEFAULT_LOCATION, PRESET_LOCATIONS } from './constants.js';
 import { getExactTime } from './exactaclock.js';
 import { createLocator } from './geolocation.js';
 import { createMap } from './map.js';
+import { createTicker } from './ticker.js';
 import {
   $,
   fillCoordinateInputs,
@@ -98,7 +99,9 @@ const init = () => {
   $('coordsForm').addEventListener('submit', submitCoordinates);
 
   setLocation(state.location);
-  setInterval(() => renderClock(getExactTime(state.location)), TICK_MS);
+  createTicker(() => renderClock(getExactTime(state.location)), {
+    intervalMs: TICK_MS
+  }).start();
   locate();
 };
 

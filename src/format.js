@@ -69,6 +69,12 @@ export const formatAdjustment = adjustmentMinutes => {
   return `${formatDuration(adjustmentMinutes)} ${adjustmentMinutes > 0 ? 'ahead' : 'behind'}`;
 };
 
-// When the sun peaks, read off the zone clock: noon minus the correction.
-export const formatSolarNoon = adjustmentMinutes =>
-  formatClock(new Date(Math.round((12 * 60 - adjustmentMinutes) * 60) * 1000));
+// When the sun peaks (apparent noon), read off the zone clock: noon minus the
+// longitude correction and minus the equation of time.
+export const formatSolarNoon = (adjustmentMinutes, equationOfTimeMinutes = 0) =>
+  formatClock(
+    new Date(
+      Math.round((12 * 60 - adjustmentMinutes - equationOfTimeMinutes) * 60) *
+        1000
+    )
+  );
