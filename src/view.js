@@ -86,14 +86,20 @@ export const parseCoordinates = (latText, lngText) => {
 /* ── Rendering ──────────────────────────────────────────────────────── */
 
 // Everything that moves with the second hand.
-export const renderClock = ({ now, exactTime, standardTime }) => {
-  const solar = formatClock(exactTime);
+export const renderClock = ({
+  now,
+  exactTime,
+  apparentTime = exactTime,
+  standardTime
+}) => {
+  const solar = formatClock(apparentTime);
   setText('solarHm', solar.slice(0, 5));
   setText('solarSec', solar.slice(5));
-  setText('solarDate', formatDate(exactTime));
+  setText('solarDate', formatDate(apparentTime));
+  setText('meanTime', formatClock(exactTime));
   setText('zoneTime', formatClock(standardTime));
   setText('utcTime', formatClock(now));
-  const title = `${solar.slice(0, 5)} solar time · Exactaclock`;
+  const title = `${solar.slice(0, 5)} apparent solar time · Exactaclock`;
   if (document.title !== title) document.title = title;
 };
 
@@ -119,7 +125,10 @@ export const renderPosition = result => {
   setText('stripEast', formatLongitude(timezone.east));
 
   setText('zoneFull', `${timezone.name} · ${timezone.fullName}`);
-  setText('solarNoon', formatSolarNoon(result.adjustmentMinutes));
+  setText(
+    'solarNoon',
+    formatSolarNoon(result.adjustmentMinutes, result.equationOfTimeMinutes)
+  );
   setText(
     'solarOffset',
     formatOffset(result.solarOffsetMinutes, { seconds: true })

@@ -91,7 +91,7 @@
 
         <h2 class="eyebrow eyebrow--sun" id="solarLabel">
           <svg class="icon" aria-hidden="true"><use href="#icon-sun" /></svg>
-          Solar time
+          Apparent solar time
         </h2>
         <p class="clock pending-fade">
           <output id="solarTime" aria-labelledby="solarLabel" aria-live="off"
@@ -102,6 +102,10 @@
         <p class="hero__date" id="solarDate">—</p>
 
         <dl class="compare pending-fade">
+          <div class="compare__item">
+            <dt>Mean solar time</dt>
+            <dd id="meanTime">--:--:--</dd>
+          </div>
           <div class="compare__item">
             <dt>Zone clock <span class="tag" id="zoneName">UTC+0</span></dt>
             <dd id="zoneTime">--:--:--</dd>
@@ -249,8 +253,9 @@
           </li>
         </ol>
         <p class="fineprint">
-          Uses idealised 15° zones and mean solar time. Real zone borders,
-          daylight saving and the sun’s seasonal wobble aren’t modelled.
+          Uses idealised 15° zones. The large clock is apparent (sundial) solar
+          time: mean solar time plus the equation of time, accurate to about 30
+          seconds. Real zone borders and daylight saving aren’t modelled.
         </p>
       </section>
 

@@ -42,7 +42,8 @@ Latitude _is_ used for the "nearest city" readout, via the Haversine formula.
 
 ## Features ✨
 
-- **☀️ Solar time, front and centre**: sun-accurate to the second at your exact longitude
+- **☀️ Solar time, front and centre**: apparent (sundial) solar time at your exact longitude, to
+  about 30 seconds, with mean solar time alongside
 - **⚖️ Sun vs. clock**: a plain-language verdict ("12 min 16 s ahead of UTC+1 clocks")
   plus a ruler of your zone that shows where you stand between its edges and its meridian
 - **🗺️ Zone overlay**: every 15° band drawn on the map, your own zone shaded and its
@@ -138,7 +139,7 @@ const result = getExactTime({ lat: 59.3293, lng: 18.0686 }); // Stockholm
 ```js
 {
   now:              Date,   // the true instant
-  exactTime:        Date,   // solar time — read via UTC getters
+  exactTime:        Date,   // mean solar time — read via UTC getters
   standardTime:     Date,   // what a normal clock in this zone reads
   timezone:         { name: 'UTC+1', fullName: 'Central European Time',
                       offset: 1, center: 15, west: 7.5, east: 22.5 },
