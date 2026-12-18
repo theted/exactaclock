@@ -69,7 +69,7 @@ export const getClosestTimezones = coordinates => {
 export const getSolarOffsetMinutes = coordinates =>
   normalizeCoordinates(coordinates).lng * MINUTES_PER_DEGREE;
 
-// How far the sun-accurate time runs ahead of (+) or behind (-) the nominal
+// How far mean solar time runs ahead of (+) or behind (-) the nominal
 // zone's clock. Zero on the central meridian, ±30 min at the zone edges.
 export const getAdjustmentMinutes = coordinates => {
   const zone = getTimezone(coordinates);
