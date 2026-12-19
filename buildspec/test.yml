@@ -1,0 +1,23 @@
+# CodeBuild project exactaclock-test: pull requests, and pushes to any branch except master.
+#
+# Runs code from pull requests, so this project has no S3 or CloudFront access. The deploy
+# permissions live only in exactaclock-deploy, which builds master and nothing else.
+# Fork pull requests wait for a maintainer's /codebuild_run comment before they build.
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - npm ci
+
+  build:
+    commands:
+      - npm run lint
+      - npm run format:check
+      - npm run test:run
+      # Builds the same dist/ the deploy uploads, so a broken publish layout fails here first
+      - npm run build
+      - test -f dist/index.html
+      - test -f dist/src/app.js
