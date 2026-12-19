@@ -173,15 +173,22 @@ const result = getExactTime({ lat: 59.3293, lng: 18.0686 }); // Stockholm
 Modern evergreen browsers — the app uses ES modules, `oklch()` colours and
 `backdrop-filter`. Geolocation requires a secure context (HTTPS or `localhost`).
 
-## Deployment (S3 + GitHub Actions) 🚢
+## Deployment (AWS CodeBuild) 🚢
 
-Pushes to `main` sync the static site to S3 via `.github/workflows/deploy.yml`.
+Two CodeBuild projects, both in eu-west-1, triggered by GitHub webhooks:
 
-Required secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`, `S3_BUCKET`,
-and optionally `CLOUDFRONT_DISTRIBUTION_ID` to invalidate the cache.
+- `exactaclock-deploy`: pushes to `master`. Runs lint, format check, tests and `npm run build`
+  (`scripts/build.sh`, which copies only the publishable files into `dist/`), then syncs `dist/`
+  to S3 and invalidates CloudFront. Buildspec: `buildspec/deploy.yml`.
+- `exactaclock-test`: pull requests and other branches. Same checks, no deploy permissions.
+  Fork pull requests wait for a `/codebuild_run(<sha>)` comment from a maintainer.
+  Buildspec: `buildspec/test.yml`.
 
-Because the app is served as ES modules, `src/` must be deployed alongside `index.html` —
-the workflow only excludes development files.
+Bucket, distribution and the service roles are described in `codebuild-static.md` in the private
+`theted/infrastructure` repo. Nothing secret lives in this repo.
+
+Because the app is served as ES modules, `src/` must be deployed alongside `index.html`, and
+`scripts/build.sh` lists what goes in rather than what stays out.
 
 ## License
 

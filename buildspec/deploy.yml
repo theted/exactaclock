@@ -1,0 +1,29 @@
+# CodeBuild project exactaclock-deploy: pushes to master only.
+#
+# Everything runs in the build phase on purpose. CodeBuild still runs post_build after a failed
+# build, so a sync placed there could publish a half-written dist/ after a red test run.
+#
+# S3_BUCKET and DISTRIBUTION_ID are project environment variables, not secrets, so they stay out
+# of this file. The project's role (infrastructure/codebuild-static.md) allows writes to that one
+# bucket and invalidations on that one distribution, and nothing else.
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+    commands:
+      - npm ci
+
+  build:
+    commands:
+      - npm run lint
+      - npm run format:check
+      - npm run test:run
+      - npm run build
+      - test -f dist/index.html
+      - test -f dist/src/app.js
+      # One pass with --delete. There are no fingerprinted assets, so no old and new generation
+      # need to stay live together. --delete also removes anything no longer in dist/.
+      - aws s3 sync dist/ "s3://${S3_BUCKET}" --delete --cache-control "public, max-age=0, must-revalidate"
+      - aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" --paths "/*"
