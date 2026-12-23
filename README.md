@@ -7,7 +7,7 @@ the one on your wall as you move across a timezone.
 Stand on your zone's central meridian and Exactaclock agrees with your phone exactly.
 Walk to the edge of the zone and it is half an hour apart.
 
-![Exactaclock in Stockholm: solar time 12 min 16 s ahead of the UTC+1 zone clock, next to a map with the zone shaded and its 15° E meridian highlighted](docs/screenshot.webp)
+![Exactaclock in Stockholm: the apparent solar time in large digits, mean solar time 12 min 16 s ahead of the UTC+1 zone clock, next to a map with the zone shaded and its 15° E meridian highlighted](docs/screenshot.webp)
 
 ## How it works
 
