@@ -31,7 +31,7 @@ const meridian = (lng, className) =>
  * @returns {{setLocation: Function, setLive: Function} | null} null when the
  *   map library failed to load.
  */
-export const createMap = (element, { center, onPick }) => {
+export const createMap = (element, { center, onPick, places = [] }) => {
   if (!window.L) return null;
 
   const map = L.map(element, { worldCopyJump: true, zoomControl: false });
@@ -53,6 +53,20 @@ export const createMap = (element, { center, onPick }) => {
     { className: 'zone-band', interactive: false }
   ).addTo(map);
   const centralMeridian = meridian(0, 'zone-meridian').addTo(map);
+
+  // The listed places, as quiet dots. The list is the keyboard way to them.
+  places.forEach(place => {
+    const dot = L.circleMarker(toLatLng(place), {
+      className: 'city-dot',
+      radius: 4,
+      bubblingMouseEvents: false
+    })
+      .bindTooltip(place.label, { direction: 'top', className: 'city-tip' })
+      .on('click', () => onPick({ lat: place.lat, lng: place.lng }))
+      .addTo(map);
+    // Leaflet makes anything with a tooltip a tab stop: 33 of them is too many.
+    dot.getElement()?.setAttribute('tabindex', '-1');
+  });
 
   const marker = L.marker(toLatLng(center), {
     draggable: true,
@@ -90,6 +104,11 @@ export const createMap = (element, { center, onPick }) => {
       });
     }
   };
+
+  // The panel takes its height from the list beside it, which arrives later.
+  if (window.ResizeObserver) {
+    new ResizeObserver(() => map.invalidateSize()).observe(element);
+  }
 
   const setLive = live =>
     marker.getElement()?.classList.toggle('is-live', live);

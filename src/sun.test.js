@@ -1,6 +1,11 @@
 import { describe, expect, test } from 'vitest';
 
-import { getSolarCoordinates, getSunAltitude, getSunEvents } from './sun.js';
+import {
+  getEquationOfTimeParts,
+  getSolarCoordinates,
+  getSunAltitude,
+  getSunEvents
+} from './sun.js';
 
 const MINUTE = 60 * 1000;
 const near = (actual, iso) =>
@@ -81,5 +86,34 @@ describe('getSunAltitude', () => {
       lng: 0
     });
     expect(getSunAltitude(noon, { lat: 0, lng: 0 })).toBeGreaterThan(89.5);
+  });
+});
+
+describe('getEquationOfTimeParts', () => {
+  test('tilt and orbit add up to the equation of time, all year', () => {
+    let worst = 0;
+    for (let day = 0; day < 365 * 12; day += 3) {
+      const date = new Date(Date.UTC(2020, 0, 1 + day, 12));
+      const { tiltMinutes, orbitMinutes } = getEquationOfTimeParts(date);
+      const whole = getSolarCoordinates(date).equationOfTimeMinutes;
+      worst = Math.max(worst, Math.abs(tiltMinutes + orbitMinutes - whole));
+    }
+    expect(worst * 60).toBeLessThan(3);
+  });
+
+  test('gives each cause its textbook size and rhythm', () => {
+    const year = Array.from({ length: 365 }, (_, day) =>
+      getEquationOfTimeParts(new Date(Date.UTC(2026, 0, 1 + day, 12)))
+    );
+    const peak = key => Math.max(...year.map(parts => Math.abs(parts[key])));
+    const turns = key =>
+      year.filter(
+        (parts, i) => i && Math.sign(parts[key]) !== Math.sign(year[i - 1][key])
+      ).length;
+    // Tilt: about ±10 min, twice a year. Orbit: about ±7.7 min, once.
+    expect(peak('tiltMinutes')).toBeCloseTo(9.9, 0);
+    expect(peak('orbitMinutes')).toBeCloseTo(7.7, 0);
+    expect(turns('tiltMinutes')).toBe(4);
+    expect(turns('orbitMinutes')).toBe(2);
   });
 });
