@@ -81,8 +81,9 @@ brew install mkcert && mkcert -install && mkcert localhost
 npx http-server . -p 3003 -S -C localhost.pem -K localhost-key.pem
 ```
 
-If you decline the location prompt the app still works. It falls back to the Royal
-Observatory in Greenwich, and you can pick any spot on the map instead.
+The app asks where you are only when you press **My location**. Until then, or if you
+decline, it shows the Royal Observatory in Greenwich, and you can pick any spot on the
+map instead. If you have already allowed location for the site, it locates you on load.
 
 ## Development
 

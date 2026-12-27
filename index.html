@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="src/styles/components.css" />
     <link rel="stylesheet" href="src/styles/map.css" />
   </head>
-  <body data-pending>
+  <body>
     <svg hidden>
       <symbol id="icon-sun" viewBox="0 0 24 24">
         <circle cx="12" cy="12" r="4" />
@@ -75,10 +75,10 @@
           <svg class="icon place__icon" aria-hidden="true">
             <use href="#icon-pin" />
           </svg>
-          <p class="place__name" id="placeName">Finding you…</p>
-          <p class="status" id="status" data-state="locating">
+          <p class="place__name" id="placeName">Royal Observatory</p>
+          <p class="status" id="status" data-state="idle">
             <span class="status__dot" aria-hidden="true"></span>
-            <span id="statusText">Locating…</span>
+            <span id="statusText">Greenwich for now</span>
           </p>
         </div>
 
@@ -157,7 +157,7 @@
             type="button"
             class="chip chip--locate"
             id="locateBtn"
-            aria-pressed="true"
+            aria-pressed="false"
           >
             <svg class="icon" aria-hidden="true">
               <use href="#icon-locate" />

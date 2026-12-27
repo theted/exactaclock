@@ -17,6 +17,19 @@ export const toCoordinates = ({ coords }) => ({
   lng: coords.longitude
 });
 
+// True only if the visitor has already allowed this site to see where they are,
+// so that asking again shows no prompt.
+export const hasLocationPermission = async (
+  permissions = globalThis.navigator?.permissions
+) => {
+  try {
+    const status = await permissions.query({ name: 'geolocation' });
+    return status.state === 'granted';
+  } catch {
+    return false;
+  }
+};
+
 export const createLocator = ({
   onPosition,
   onError,

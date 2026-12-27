@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { createLocator, describeLocationError } from './geolocation.js';
+import {
+  createLocator,
+  describeLocationError,
+  hasLocationPermission
+} from './geolocation.js';
 
 const PERMISSION_DENIED = 1;
 const POSITION_UNAVAILABLE = 2;
@@ -126,4 +130,12 @@ test('describes unknown errors generically', () => {
   expect(describeLocationError({ code: 99 })).toBe(
     'Your location could not be read.'
   );
+});
+
+test('only locates unasked when permission was already given', async () => {
+  const permissions = state => ({ query: async () => ({ state }) });
+  expect(await hasLocationPermission(permissions('granted'))).toBe(true);
+  expect(await hasLocationPermission(permissions('prompt'))).toBe(false);
+  expect(await hasLocationPermission(permissions('denied'))).toBe(false);
+  expect(await hasLocationPermission(undefined)).toBe(false);
 });

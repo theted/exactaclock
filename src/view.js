@@ -19,6 +19,7 @@ const setText = (id, text) => {
 };
 
 const STATUS_LABELS = {
+  idle: 'Greenwich for now',
   locating: 'Locating…',
   live: 'Live location',
   manual: 'Pinned on map',

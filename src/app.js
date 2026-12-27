@@ -1,6 +1,6 @@
 import { DEFAULT_LOCATION, PRESET_LOCATIONS } from './constants.js';
 import { getExactTime } from './exactaclock.js';
-import { createLocator } from './geolocation.js';
+import { createLocator, hasLocationPermission } from './geolocation.js';
 import { createMap } from './map.js';
 import { createTicker } from './ticker.js';
 import {
@@ -17,8 +17,8 @@ const TICK_MS = 250;
 // Movement smaller than this is GPS jitter, not travel (~110 m).
 const MOVEMENT_THRESHOLD_DEGREES = 0.001;
 
-// `source` is one of: locating, live, manual, error.
-const state = { location: DEFAULT_LOCATION, source: 'locating', notice: '' };
+// `source` is one of: idle, locating, live, manual, error.
+const state = { location: DEFAULT_LOCATION, source: 'idle', notice: '' };
 
 const hasMoved = ({ lat, lng }) =>
   Math.abs(lat - state.location.lat) > MOVEMENT_THRESHOLD_DEGREES ||
@@ -102,7 +102,12 @@ const init = () => {
   createTicker(() => renderClock(getExactTime(state.location)), {
     intervalMs: TICK_MS
   }).start();
-  locate();
+  setStatus('idle');
+  // Asking where the visitor is takes a click. Returning visitors who already
+  // said yes are located straight away.
+  hasLocationPermission().then(granted => {
+    if (granted && state.source === 'idle') locate();
+  });
 };
 
 init();
