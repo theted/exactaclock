@@ -82,6 +82,29 @@ export const describeDifference = ({
   };
 };
 
+// The wall clock in front of a visitor follows political borders and daylight
+// saving, which the zones here don't. `deviceOffsetMinutes` is east of UTC.
+export const describeDeviceClock = (
+  { timezone, solarOffsetMinutes, equationOfTimeMinutes },
+  deviceOffsetMinutes
+) => {
+  if (deviceOffsetMinutes === timezone.offset * 60) return '';
+  const difference =
+    solarOffsetMinutes + equationOfTimeMinutes - deviceOffsetMinutes;
+  const gap = isZero(difference)
+    ? 'in step with'
+    : `${formatDuration(difference)} ${difference > 0 ? 'ahead of' : 'behind'}`;
+  return `This device is set to UTC${formatOffset(deviceOffsetMinutes)}, for daylight saving or a border. Against its clock the sun is ${gap}.`;
+};
+
+export const renderDeviceClock = (result, { isHere }) => {
+  const text = isHere
+    ? describeDeviceClock(result, -result.now.getTimezoneOffset())
+    : '';
+  setText('deviceClock', text);
+  $('deviceClock').hidden = !text;
+};
+
 const inRange = (value, limit) =>
   Number.isFinite(value) && Math.abs(value) <= limit;
 

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 
 import { getExactTime } from './exactaclock.js';
 import {
+  describeDeviceClock,
   describeDifference,
   parseCoordinates,
   renderClock,
@@ -130,5 +131,23 @@ describe('a clock left open for days', () => {
     renderClock(later);
     expect(text('solarNoon')).not.toBe(stale[0]);
     expect(text('diffAmount')).not.toBe(stale[1]);
+  });
+});
+
+describe('describeDeviceClock', () => {
+  const summer = getExactTime(
+    { lat: 59.3293, lng: 18.0686 },
+    new Date('2025-07-01T10:00:00Z')
+  );
+
+  test('says nothing when the device keeps the zone clock', () => {
+    expect(describeDeviceClock(summer, 60)).toBe('');
+  });
+
+  test('measures the sun against daylight saving time', () => {
+    // 1 h 12 min of longitude, about 4 min late for the season, against +02:00.
+    expect(describeDeviceClock(summer, 120)).toMatch(
+      /UTC\+02:00.*sun is 51 min \d+ s behind/
+    );
   });
 });

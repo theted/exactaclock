@@ -10,6 +10,7 @@ import {
   parseCoordinates,
   renderClock,
   renderDate,
+  renderDeviceClock,
   renderPosition,
   renderPresets,
   renderSky,
@@ -39,6 +40,8 @@ const tick = () => {
   const result = exactTime();
   renderClock(result);
   renderDate(result.standardTime, { isToday: dayShift === 0 });
+  // Only where the visitor is standing does their own clock mean anything.
+  renderDeviceClock(result, { isHere: state.source === 'live' });
   renderSky(result, { preferDark: darkScheme.matches });
 };
 
