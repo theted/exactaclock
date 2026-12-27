@@ -1,17 +1,16 @@
 # Exactaclock 🕐
 
-Timezones round the sun off to the nearest hour. **Exactaclock doesn't.** It reads the
-true solar time at your exact longitude, so the clock drifts up to 30 minutes away from
-the one on your wall as you move across a timezone.
+Timezones round the sun off to the nearest hour. **Exactaclock doesn't.** It shows the
+true solar time at your exact longitude, and how far that is from the zone clock.
 
-Stand on your zone's central meridian and Exactaclock agrees with your phone exactly.
-Walk to the edge of the zone and it is half an hour apart.
+Where you stand in your zone accounts for up to 30 minutes either way. The season adds
+the equation of time: up to 14 minutes late in February and 16 early in November.
 
 ![Exactaclock in Stockholm on 27 December: the sky over the city with sun time 12:10 in large digits against 11:59 on UTC+1 clocks, the figure of eight of the analemma with today's sun 11 minutes right of the clock line, and today's low sun arc peaking at 11:48](docs/screenshot.webp)
 
 ## How it works
 
-Solar time is a straight function of longitude:
+Mean solar time is a straight function of longitude:
 
 | Quantity                    | Value                 |
 | --------------------------- | --------------------- |
@@ -30,7 +29,7 @@ correction            = solar offset − nominal zone offset      (always within
 
 The correction is **0 on a zone's central meridian** and grows linearly to **±30 minutes
 at the zone edges**, where it flips sign as you cross into the next zone. That is the
-whole model — it is continuous, symmetric, and has no special cases.
+whole of the longitude part — it is continuous, symmetric, and has no special cases.
 
 Latitude deliberately does not enter the time calculation: two points on the same
 meridian see the sun cross it at the same moment, whether they are in Oslo or Cape Town.
