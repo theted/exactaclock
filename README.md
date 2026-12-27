@@ -64,6 +64,8 @@ Latitude _is_ used for the "nearest city" readout, via the Haversine formula.
 - **🧪 Tested**: the sun's position is checked against Meeus's worked examples and US Naval
   Observatory rise and set times
 
+![Noon crosses the zone: a ruler of UTC+1 with twenty cities where the sun reaches them on 27 December, from Kiruna at 11:40 to Hamburg at 12:21, with Göteborg marked at 12:13; below it a map of southern Scandinavia and the list of places](docs/noon-crosses-the-zone.webp)
+
 ## Quick start 🚀
 
 The app is plain ES modules with no build step, but it **must be served over HTTP**
