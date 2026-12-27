@@ -148,10 +148,11 @@
         cityRows
       );
 
-      const sweepRows = [];
-      for (let lng = -7.5; lng <= 7.5; lng += 1.25) {
+      // −7.5° to +7.5° in steps of 1.25°.
+      const sweepRows = Array.from({ length: 13 }, (_, i) => {
+        const lng = -7.5 + i * 1.25;
         const result = getExactTime({ lat: 0, lng }, NOW);
-        sweepRows.push([
+        return [
           `${lng.toFixed(2)}°`,
           result.timezone.name,
           formatOffset(result.solarOffsetMinutes),
@@ -160,8 +161,8 @@
             className: toneClass(result.adjustmentMinutes)
           },
           formatClock(result.exactTime)
-        ]);
-      }
+        ];
+      });
 
       renderTable(
         'sweep',

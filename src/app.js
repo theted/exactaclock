@@ -117,7 +117,7 @@ const backToToday = () => {
   $('daySlider').focus();
 };
 
-const init = () => {
+const init = async () => {
   map = createMap($('map'), { center: state.location, onPick: pick });
   if (!map) $('mapPanel').dataset.offline = '';
 
@@ -137,9 +137,8 @@ const init = () => {
   setStatus('idle');
   // Asking where the visitor is takes a click. Returning visitors who already
   // said yes are located straight away.
-  hasLocationPermission().then(granted => {
-    if (granted && state.source === 'idle') locate();
-  });
+  const granted = await hasLocationPermission();
+  if (granted && state.source === 'idle') locate();
 };
 
 init();
