@@ -76,7 +76,7 @@ export const earthDrawing = sunHours => {
   const [lx, ly] = point(cx, cy, r + 16, angle);
   const rays = [72, 110, 148]
     .map(
-      y => `<path class="draw__ray" d="M16 ${y}H76m-7-5l7 5l-7 5" fill="none"/>`
+      y => `<path class="draw__ray" d="M8 ${y}H56m-7-5l7 5l-7 5" fill="none"/>`
     )
     .join('');
   return (
@@ -87,7 +87,7 @@ export const earthDrawing = sunHours => {
     `<line class="draw__sun-line" x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}"/>` +
     `<circle class="draw__sun" cx="${ax}" cy="${ay}" r="5"/>` +
     `<text x="${lx}" y="${ly + 4}" text-anchor="${lx < cx - 8 ? 'end' : lx > cx + 8 ? 'start' : 'middle'}">you</text>` +
-    `<text x="16" y="178">sunlight</text>` +
+    `<text x="8" y="178">sunlight</text>` +
     `<text x="312" y="212" text-anchor="end">15° is one hour</text>`
   );
 };

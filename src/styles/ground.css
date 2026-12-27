@@ -321,7 +321,7 @@
   border-left: 1px solid var(--text);
 }
 
-/* Fifteen-minute rules either side of the zone clock: ±50 min across. */
+/* A rule 30 minutes either side of the zone clock. The track is ±50 min across. */
 .term__bar {
   background-image: linear-gradient(
     90deg,
@@ -363,6 +363,11 @@
     width 0.5s var(--ease);
 }
 
+/* The zone clock is the starting line itself, so it has no bar. */
+#barZone::after {
+  display: none;
+}
+
 .term--total {
   margin-top: 0.25rem;
   border-top: 1px solid var(--text);
@@ -378,20 +383,15 @@
   font-weight: 400;
 }
 
+/* Each label is centred on its rule: at 20, 50 and 80% of the track. */
 .ledger__scale {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 2fr 1fr 2fr;
+  text-align: center;
+  white-space: nowrap;
   margin-left: 2.25rem;
   font-size: 0.8125rem;
   color: var(--text-muted);
-}
-
-.ledger__scale span:nth-child(2) {
-  text-align: center;
-}
-
-.ledger__scale span:last-child {
-  text-align: right;
 }
 
 @media (min-width: 56rem) {
