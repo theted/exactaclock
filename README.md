@@ -42,8 +42,8 @@ Latitude _is_ used for the "nearest city" readout, via the Haversine formula.
 
 ## Features ✨
 
-- **☀️ Solar time, front and centre**: apparent (sundial) solar time at your exact longitude, to
-  about 30 seconds, with mean solar time alongside
+- **☀️ Solar time, front and centre**: apparent (sundial) solar time at your exact longitude, to a
+  few seconds, with mean solar time alongside
 - **⚖️ Sun vs. clock**: a plain-language verdict ("12 min 16 s ahead of UTC+1 clocks")
   plus a ruler of your zone that shows where you stand between its edges and its meridian
 - **🗺️ Zone overlay**: every 15° band drawn on the map, your own zone shaded and its

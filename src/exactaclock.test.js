@@ -268,3 +268,11 @@ describe('equation of time', () => {
     expect(formatClock(result.exactTime)).toBe('13:00:00');
   });
 });
+
+describe('equation of time against published values', () => {
+  // Meeus, Astronomical Algorithms, example 28.a: +13 min 42.6 s.
+  test('matches the worked example for 13 October 1992 to a few seconds', () => {
+    const minutes = getEquationOfTimeMinutes(new Date('1992-10-13T00:00:00Z'));
+    expect(Math.abs(minutes - (13 + 42.6 / 60)) * 60).toBeLessThan(5);
+  });
+});
