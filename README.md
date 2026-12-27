@@ -7,7 +7,7 @@ the one on your wall as you move across a timezone.
 Stand on your zone's central meridian and Exactaclock agrees with your phone exactly.
 Walk to the edge of the zone and it is half an hour apart.
 
-![Exactaclock in Stockholm: the apparent solar time in large digits, mean solar time 12 min 16 s ahead of the UTC+1 zone clock, next to a map with the zone shaded and its 15° E meridian highlighted](docs/screenshot.webp)
+![Exactaclock in Stockholm on 27 December: the sky over the city with sun time 12:10 in large digits against 11:59 on UTC+1 clocks, the figure of eight of the analemma with today's sun 11 minutes right of the clock line, and today's low sun arc peaking at 11:48](docs/screenshot.webp)
 
 ## How it works
 
@@ -42,21 +42,24 @@ Latitude _is_ used for the "nearest city" readout, via the Haversine formula.
 
 ## Features ✨
 
-- **☀️ Solar time, front and centre**: apparent (sundial) solar time at your exact longitude, to a
-  few seconds, with mean solar time alongside
-- **⚖️ Sun vs. clock**: a plain-language verdict ("12 min 16 s ahead of UTC+1 clocks")
-  plus a ruler of your zone that shows where you stand between its edges and its meridian
-- **🗺️ Zone overlay**: every 15° band drawn on the map, your own zone shaded and its
-  central meridian highlighted
-- **📍 Live GPS tracking**: the clock follows you as you move
-- **👆 No modes**: tap the map, drag the pin, pick a city or type coordinates to explore;
-  "My location" takes you back
-- **🕛 Solar noon**: when the sun actually peaks, read off your zone clock
-- **🌗 Light and dark themes**: follow your system preference, map included
-- **♿ Accessible**: semantic landmarks, labelled controls, keyboard focus, reduced-motion support
+- **☀️ Sun time, front and centre**: apparent (sundial) solar time at your exact longitude,
+  beside what clocks in your zone say and a plain-language verdict on the gap
+- **🌅 A sky that follows the sun**: the page's colour is set by the sun's real height at the
+  chosen place, from bright day through twilight to stars
+- **♾️ Analemma**: where the sun stands at clock noon on every day of the year; its distance
+  from the middle line is how wrong the clock is
+- **🕛 Today's arc**: sunrise, sunset and sun noon against clock noon, including days when
+  the sun never rises or never sets
+- **📅 Another date**: slide through the year and watch the sun go round the figure of eight
+- **🗺️ Another place**: tap the map, drag the pin, pick a city or type coordinates
+- **📍 Location when you ask**: "My location" follows you as you move, and compares the sun
+  with your device's own clock when that runs on another offset
+- **🌗 Light and dark**: the page below the horizon follows your system preference; with a
+  dark preference the daytime sky stays deep blue
 - **🔒 Private**: everything is computed in the browser, with no accounts and no cookies. Page
   loads are counted as daily totals, and no IP addresses are stored
-- **🧪 Tested**: the app and the test suite import the same modules
+- **🧪 Tested**: the sun's position is checked against Meeus's worked examples and US Naval
+  Observatory rise and set times
 
 ## Quick start 🚀
 
@@ -118,15 +121,21 @@ exactaclock/
     ├── geolocation.js    # watchPosition wrapper that always reaches a verdict
     ├── constants.js      # Timezone bands, cities, presets
     ├── exactaclock.js    # Core solar-time maths (no DOM)
+    ├── sun.js            # Position of the sun, after NOAA's solar calculator
+    ├── sky.js            # Sky colours from the sun's altitude
+    ├── charts.js         # The analemma and the day's arc (SVG)
+    ├── date.js           # Looking at another day
     ├── format.js         # Display formatting
+    ├── fonts/            # Jost (SIL Open Font License)
     ├── styles/
     │   ├── base.css      # Design tokens, base elements, page layout
     │   ├── components.css
+    │   ├── sky.css       # The first screen
     │   └── map.css       # Map panel, overlay, Leaflet restyling
     └── *.test.js         # One test file per module
 ```
 
-`exactaclock.js`, `format.js` and `geolocation.js` are DOM-free, and `view.js` keeps its
+`exactaclock.js`, `sun.js`, `sky.js`, `format.js` and `geolocation.js` are DOM-free, and `view.js` keeps its
 pure helpers separate from its rendering, so the tests import exactly what the browser runs.
 
 ## API reference 🔧
@@ -141,6 +150,8 @@ const result = getExactTime({ lat: 59.3293, lng: 18.0686 }); // Stockholm
 {
   now:              Date,   // the true instant
   exactTime:        Date,   // mean solar time — read via UTC getters
+  apparentTime:     Date,   // sundial time: mean plus the equation of time
+  equationOfTimeMinutes: -1.0,
   standardTime:     Date,   // what a normal clock in this zone reads
   timezone:         { name: 'UTC+1', fullName: 'Central European Time',
                       offset: 1, center: 15, west: 7.5, east: 22.5 },
@@ -171,8 +182,7 @@ const result = getExactTime({ lat: 59.3293, lng: 18.0686 }); // Stockholm
 
 ## Browser support
 
-Modern evergreen browsers — the app uses ES modules, `oklch()` colours and
-`backdrop-filter`. Geolocation requires a secure context (HTTPS or `localhost`).
+Modern evergreen browsers — the app uses ES modules and `backdrop-filter`. Geolocation requires a secure context (HTTPS or `localhost`).
 
 ## Deployment (AWS CodeBuild) 🚢
 
