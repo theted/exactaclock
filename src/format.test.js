@@ -8,8 +8,7 @@ import {
   formatDuration,
   formatLongitude,
   formatOffset,
-  formatPlace,
-  formatSolarNoon
+  formatPlace
 } from './format.js';
 
 describe('clock and coordinates', () => {
@@ -60,15 +59,6 @@ describe('differences', () => {
     expect(formatAdjustment(12.5)).toBe('12 min 30 s ahead');
     expect(formatAdjustment(-2)).toBe('2 min behind');
     expect(formatAdjustment(0.5)).toBe('30 s ahead');
-  });
-
-  test('puts solar noon on the zone clock', () => {
-    expect(formatSolarNoon(0)).toBe('12:00:00');
-    // East of the meridian the sun peaks before the clock reaches noon.
-    expect(formatSolarNoon(12.5)).toBe('11:47:30');
-    expect(formatSolarNoon(-30)).toBe('12:30:00');
-    // Sun is 16 min ahead of the mean sun: apparent noon comes 16 min earlier.
-    expect(formatSolarNoon(0, 16)).toBe('11:44:00');
   });
 });
 

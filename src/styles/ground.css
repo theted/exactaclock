@@ -1,0 +1,520 @@
+/* ==========================================================================
+   Below the horizon: noon across the zone, the sum, and how it works
+   ========================================================================== */
+
+.ground > section {
+  min-width: 0;
+  padding-block: 3rem;
+}
+
+.ground > section:first-child {
+  padding-top: 0;
+}
+
+/* "See the sky there" lands on the sky; it needs no ring round the screen. */
+.sky:focus {
+  outline: none;
+}
+
+/* The night half of the sun's arc is dotted; so is each layer of the ground. */
+.ground > section + section,
+.colophon {
+  border-top: 2px dotted var(--line-strong);
+}
+
+.ground h2 {
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 300;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.colophon {
+  padding-top: 1.5rem;
+}
+
+.lede {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+/* ── Noon crosses the zone ──────────────────────────────────────────── */
+
+.ruler {
+  position: relative;
+  min-height: 8rem;
+  margin-top: 1.5rem;
+}
+
+.ruler svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ruler__axis,
+.ruler__tick {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+
+.ruler__noon {
+  stroke: var(--text);
+  stroke-dasharray: 3 5;
+}
+
+.ruler__leader {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.ruler__dot {
+  fill: var(--text);
+}
+
+.ruler__text {
+  fill: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler__sun {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+.ruler__sun::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: -9px;
+  width: 18px;
+  height: 18px;
+  background: var(--sun);
+  border: 1.5px solid #7a4a00;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8px var(--sun-soft);
+}
+
+.ruler__sun span {
+  position: absolute;
+  top: 1.9rem;
+  left: -1.75rem;
+  font-size: 0.8125rem;
+  color: var(--sun-text);
+  white-space: nowrap;
+}
+
+.ruler--upright .ruler__sun span {
+  top: -0.65rem;
+  padding-right: 0.25rem;
+  background: var(--bg);
+  left: auto;
+  right: 0.9rem;
+}
+
+.place-button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font: 400 0.9375rem var(--font-sans);
+  color: var(--text);
+  white-space: nowrap;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.place-button__time {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.place-button:hover .place-button__name {
+  text-decoration: underline;
+  text-decoration-color: var(--sun);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+.place-button[aria-current] {
+  font-weight: 600;
+  background: var(--sun-soft);
+}
+
+.place-button[aria-current] .place-button__time {
+  color: var(--text);
+}
+
+.ruler__labels .place-button {
+  position: absolute;
+  gap: 0.3rem;
+  height: 1.625rem;
+  padding: 0 0.3rem;
+  /* The noon line passes behind the names, not through them. */
+  background-color: var(--bg);
+}
+
+.ruler__labels .place-button[aria-current] {
+  background-image: linear-gradient(var(--sun-soft), var(--sun-soft));
+}
+
+/* On its side the labels are the tap targets: give them a little more. */
+.ruler--upright .ruler__labels .place-button {
+  height: 2rem;
+}
+
+.story {
+  min-height: 3em;
+  max-width: 46rem;
+  margin-top: 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 300;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.story a {
+  margin-left: 0.35em;
+  font-size: 1rem;
+  white-space: nowrap;
+  text-decoration-color: var(--sun);
+  text-decoration-thickness: 2px;
+}
+
+.noons__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  margin-top: 1.5rem;
+}
+
+.noons .map-panel {
+  height: clamp(20rem, 55vh, 30rem);
+}
+
+.cities {
+  columns: 2;
+  column-gap: 1.25rem;
+}
+
+.cities__note {
+  column-span: all;
+  margin-bottom: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.city-group {
+  break-inside: avoid;
+  margin-bottom: 1.25rem;
+}
+
+.city-group h3 {
+  padding-bottom: 0.35rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.city-group ul {
+  padding: 0;
+  list-style: none;
+}
+
+.city-group li {
+  border-bottom: 1px solid var(--line);
+}
+
+.city-group .place-button {
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.3rem 0.25rem;
+  border-radius: 0;
+}
+
+@media (min-width: 60rem) {
+  .noons__body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .noons .map-panel {
+    height: 100%;
+    min-height: 34rem;
+  }
+}
+
+/* ── The sum ────────────────────────────────────────────────────────── */
+
+.ledger {
+  margin-top: 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.term {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    'op label value'
+    '.  bar   bar';
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.term__op {
+  grid-area: op;
+  font-size: 1.75rem;
+  font-weight: 200;
+  text-align: center;
+}
+
+.term__label {
+  grid-area: label;
+  display: grid;
+  padding-top: 0.75rem;
+  line-height: 1.3;
+}
+
+.term__label b {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.term__label span {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.term__value {
+  grid-area: value;
+  padding-top: 0.75rem;
+  font-size: clamp(1.25rem, 3.5vw, 2.25rem);
+  font-weight: 200;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* One shared scale: the zone clock in the middle, minutes either side. */
+.term__bar {
+  grid-area: bar;
+  position: relative;
+  align-self: stretch;
+  min-height: 2rem;
+}
+
+.term__bar::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  border-left: 1px solid var(--text);
+}
+
+/* A rule 30 minutes either side of the zone clock. The track is ±50 min across. */
+.term__bar {
+  background-image: linear-gradient(
+    90deg,
+    transparent calc(50% - 0.5px),
+    var(--line) 0,
+    var(--line) calc(50% + 0.5px),
+    transparent 0
+  );
+  background-size: 30% 100%;
+  background-position: 50% 0;
+  background-repeat: repeat-x;
+}
+
+/* Where the running total stands, carried down to the next step. */
+.term__bar i {
+  position: absolute;
+  top: 50%;
+  bottom: -50%;
+  left: var(--end, 50%);
+  border-left: 1px solid var(--text);
+  transition: left 0.5s var(--ease);
+}
+
+.term--total .term__bar i {
+  display: none;
+}
+
+.term__bar::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: var(--left, 50%);
+  width: max(var(--width, 0%), 3px);
+  height: 0.875rem;
+  margin-top: -0.4375rem;
+  background: var(--text);
+  transition:
+    left 0.5s var(--ease),
+    width 0.5s var(--ease);
+}
+
+/* The zone clock is the starting line itself, so it has no bar. */
+#barZone::after {
+  display: none;
+}
+
+.term--total {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--text);
+}
+
+.term--total .term__bar::after {
+  height: 1.25rem;
+  margin-top: -0.625rem;
+  background: var(--sun);
+}
+
+.term--total .term__value {
+  font-weight: 400;
+}
+
+/* Each label is centred on its rule: at 20, 50 and 80% of the track. */
+.ledger__scale {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr;
+  text-align: center;
+  white-space: nowrap;
+  margin-left: 2.25rem;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+@media (min-width: 56rem) {
+  .term {
+    grid-template-columns: 1.5rem 16rem minmax(0, 1fr) 13rem;
+    grid-template-areas: 'op label bar value';
+    min-height: 4.5rem;
+  }
+
+  .term__label,
+  .term__value {
+    padding-top: 0;
+  }
+
+  /* Line the scale up under the bars: op, label and gaps left; value right. */
+  .ledger__scale {
+    margin-left: 19.75rem;
+    margin-right: 13.75rem;
+  }
+}
+
+.asides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin-top: 2rem;
+  font-size: 0.9375rem;
+}
+
+.asides div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.asides dt {
+  color: var(--text-muted);
+}
+
+/* ── How it works ───────────────────────────────────────────────────── */
+
+.how {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 2.5rem;
+  margin-top: 1.5rem;
+}
+
+.how figure {
+  max-width: 28rem;
+}
+
+.how figcaption {
+  margin-top: 0.75rem;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.how b {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.draw {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.draw text {
+  fill: var(--text-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.draw__line,
+.draw__faint,
+.draw__dash,
+.draw__dots {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1.25;
+}
+
+.draw__line--heavy {
+  stroke-width: 2.5;
+}
+
+.draw__faint {
+  stroke: var(--line-strong);
+  stroke-width: 0.75;
+}
+
+.draw__dash {
+  stroke-dasharray: 6 5;
+}
+
+.draw__dots {
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 5;
+}
+
+.draw__ray,
+.draw__sun-line {
+  stroke: var(--sun);
+  stroke-width: 2.5;
+}
+
+.draw__wedge {
+  fill: var(--sun-soft);
+}
+
+.draw__sun {
+  fill: var(--sun);
+  stroke: #7a4a00;
+  stroke-width: 1.25;
+}
+
+.draw__you {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 2.5;
+}

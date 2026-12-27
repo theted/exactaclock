@@ -30,12 +30,13 @@
     <link rel="stylesheet" href="src/styles/base.css" />
     <link rel="stylesheet" href="src/styles/components.css" />
     <link rel="stylesheet" href="src/styles/sky.css" />
+    <link rel="stylesheet" href="src/styles/ground.css" />
     <link rel="stylesheet" href="src/styles/map.css" />
   </head>
   <body>
     <!-- The first screen is the sky over the chosen place: its colour follows
          the real height of the sun. -->
-    <section class="sky" id="sky" aria-label="The sun right now">
+    <section class="sky" id="sky" tabindex="-1" aria-label="The sun right now">
       <header class="top">
         <h1 class="brand__name">
           <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
@@ -125,32 +126,38 @@
     </section>
 
     <main class="ground">
-      <section class="places" id="places" aria-labelledby="placesLabel">
-        <h2 id="placesLabel">Another place</h2>
-        <p class="lede">
-          Click the map, drag the pin or pick a city, and the sky above changes
-          to match.
+      <section class="noons" id="places" aria-labelledby="placesLabel">
+        <h2 id="placesLabel">Noon crosses the zone</h2>
+        <p class="lede" id="zoneLede">
+          Every clock in a zone strikes twelve at once. The sun gets to the
+          places in it one after another, from the east.
         </p>
-        <div class="map-panel" id="mapPanel">
-          <div
-            id="map"
-            class="map"
-            role="application"
-            aria-label="Map. Click anywhere to see the solar time there."
-          ></div>
-          <div class="map-panel__bar">
+        <div class="ruler pending-fade" id="ruler"></div>
+        <p class="story">
+          <span id="noonStory" role="status"></span>
+          <a href="#sky">See the sky there</a>
+        </p>
+
+        <div class="noons__body">
+          <div class="map-panel" id="mapPanel">
             <div
-              class="chips"
-              id="presets"
-              role="group"
-              aria-label="Jump to"
+              id="map"
+              class="map"
+              role="application"
+              aria-label="Map. Click anywhere to see the solar time there."
             ></div>
+            <p class="map-panel__hint" id="mapHint">Pick any spot on the map</p>
+            <p class="map-panel__offline">
+              The map couldn’t load. Pick a city from the list, or enter
+              coordinates below.
+            </p>
           </div>
-          <p class="map-panel__hint" id="mapHint">Pick any spot on the map</p>
-          <p class="map-panel__offline">
-            The map couldn’t load. Use the city buttons above, or enter
-            coordinates below.
-          </p>
+
+          <div class="cities pending-fade" id="cityList">
+            <p class="cities__note">
+              When the sun is highest, on each place’s own zone clock.
+            </p>
+          </div>
         </div>
 
         <details class="disclosure">
@@ -186,51 +193,87 @@
         </details>
       </section>
 
-      <section class="facts" aria-labelledby="factsLabel">
-        <h2 id="factsLabel">The numbers</h2>
+      <section class="sum" aria-labelledby="sumHeading">
+        <h2 id="sumHeading">How the time adds up</h2>
         <p class="lede pending-fade" id="diffDetail"></p>
 
-        <!-- A picture of the zone: −30 min at its west edge, 0 on the
-             central meridian, +30 min at its east edge. -->
-        <div class="strip pending-fade" id="strip" aria-hidden="true">
-          <div class="strip__track">
-            <span class="strip__fill"></span>
-            <span class="strip__meridian"></span>
-            <span class="strip__marker"></span>
-          </div>
-          <div class="strip__scale">
-            <span><b>−30 min</b><span id="stripWest">—</span></span>
-            <span><b>0</b><span id="stripCenter">—</span></span>
-            <span><b>+30 min</b><span id="stripEast">—</span></span>
-          </div>
+        <ol class="ledger pending-fade">
+          <li class="term">
+            <span class="term__op" aria-hidden="true"></span>
+            <span class="term__label"
+              ><b id="sumZoneName">Clocks here</b
+              ><span>What your zone agrees on</span></span
+            >
+            <span class="term__bar" id="barZone" aria-hidden="true"
+              ><i></i
+            ></span>
+            <span class="term__value num" id="sumZone">—</span>
+          </li>
+          <li class="term">
+            <span class="term__op" aria-hidden="true">+</span>
+            <span class="term__label"
+              ><b id="sumPlaceLabel">Where you stand</b
+              ><span id="sumPlaceWhy">—</span></span
+            >
+            <span class="term__bar" id="barPlace" aria-hidden="true"
+              ><i></i
+            ></span>
+            <span class="term__value num" id="sumPlace">—</span>
+          </li>
+          <li class="term">
+            <span class="term__op" aria-hidden="true">+</span>
+            <span class="term__label"
+              ><b id="sumSeasonLabel">Time of year</b
+              ><span id="sumSeasonWhy">—</span></span
+            >
+            <span class="term__bar" id="barSeason" aria-hidden="true"
+              ><i></i
+            ></span>
+            <span class="term__value num" id="sumSeason">—</span>
+          </li>
+          <li class="term term--total">
+            <span class="term__op" aria-hidden="true">=</span>
+            <span class="term__label"
+              ><b id="sumSunLabel">Sun time here</b
+              ><span>What a sundial reads</span></span
+            >
+            <span class="term__bar" id="barSun" aria-hidden="true"
+              ><i></i
+            ></span>
+            <span class="term__value num" id="sumSun">—</span>
+          </li>
+        </ol>
+        <div class="ledger__scale" aria-hidden="true">
+          <span>30 min behind</span><span>zone clock</span
+          ><span>30 min ahead</span>
         </div>
 
-        <dl class="rows pending-fade">
-          <div class="row">
+        <dl class="asides pending-fade">
+          <div>
+            <dt>Date in sun time</dt>
+            <dd id="solarDate" class="num">—</dd>
+          </div>
+          <div>
             <dt>Solar noon, zone clock</dt>
             <dd id="solarNoon" class="num">—</dd>
           </div>
-          <div class="row">
+          <div>
             <dt>Mean solar time</dt>
             <dd id="meanTime" class="num">--:--:--</dd>
           </div>
-          <div class="row">
+          <div>
             <dt>UTC</dt>
             <dd id="utcTime" class="num">--:--:--</dd>
           </div>
-          <div class="row">
-            <dt>Sun time, date</dt>
-            <dd id="solarDate">—</dd>
-          </div>
-          <div class="row">
-            <dt>Time zone</dt>
-            <dd id="zoneFull">—</dd>
-          </div>
-          <div class="row">
+          <div>
             <dt>Offset from UTC</dt>
             <dd id="solarOffset" class="num">—</dd>
           </div>
-          <div class="row">
+          <div>
+            <dt>Time zone</dt>
+            <dd id="zoneFull" class="num">—</dd>
+          </div>
+          <div>
             <dt>Coordinates</dt>
             <dd id="coordinates" class="num">—</dd>
           </div>
@@ -239,22 +282,49 @@
 
       <section class="about" aria-labelledby="aboutLabel">
         <h2 id="aboutLabel">How it works</h2>
-        <ol class="steps">
-          <li>
-            <strong>4 minutes per degree.</strong> The Earth turns 360° a day,
-            so the sun crosses one degree of longitude every four minutes.
-          </li>
-          <li>
-            <strong>Zones round it off.</strong> A time zone is 15° wide, and
-            every clock in it shows the time at its central meridian. That is up
-            to 30 minutes out at the edges.
-          </li>
-          <li>
-            <strong>The sun is not steady.</strong> The Earth’s tilt and
-            oval orbit make it run up to 14 minutes late in February and 16
-            early in November. Both together draw the figure of eight.
-          </li>
-        </ol>
+        <div class="how">
+          <figure>
+            <svg
+              id="drawEarth"
+              class="draw"
+              viewBox="0 0 320 220"
+              role="img"
+              aria-label="The Earth seen from above the North Pole, lit from one side, divided into 15° slices, with your meridian where it is now."
+            ></svg>
+            <figcaption>
+              <b>4 minutes per degree.</b> The Earth turns 360° a day, so noon
+              moves west by one degree every four minutes.
+            </figcaption>
+          </figure>
+          <figure>
+            <svg
+              id="drawZone"
+              class="draw"
+              viewBox="0 0 320 220"
+              role="img"
+              aria-label="A 15° time zone. The average sun is highest at 11:30 on its east edge, 12:00 in the middle and 12:30 on its west edge."
+            ></svg>
+            <figcaption>
+              <b>Zones round it off.</b> A zone is 15° wide and every clock in
+              it keeps the time of its middle line: up to 30 minutes out at the
+              edges.
+            </figcaption>
+          </figure>
+          <figure>
+            <svg
+              id="drawWaves"
+              class="draw"
+              viewBox="0 0 320 220"
+              role="img"
+              aria-label="Two waves through the year, one from the Earth’s tilt and one from its oval orbit, and their sum, with the day shown marked."
+            ></svg>
+            <figcaption>
+              <b>The sun is not steady.</b> The Earth’s tilt makes one wave and
+              its oval orbit another. Added up, they are the height of the
+              figure of eight. <span id="waveToday"></span>
+            </figcaption>
+          </figure>
+        </div>
         <p class="fineprint">
           Uses idealised 15° zones: real zone borders and daylight saving aren’t
           modelled. The sun’s position follows NOAA’s solar calculator.

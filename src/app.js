@@ -2,7 +2,9 @@ import { DEFAULT_LOCATION, PRESET_LOCATIONS } from './constants.js';
 import { addDays, shiftToDay } from './date.js';
 import { getExactTime } from './exactaclock.js';
 import { createLocator, hasLocationPermission } from './geolocation.js';
+import { createDrawings, renderSum } from './ground-view.js';
 import { createMap } from './map.js';
+import { createPlacesView } from './places-view.js';
 import { createTicker } from './ticker.js';
 import {
   $,
@@ -12,9 +14,9 @@ import {
   renderDate,
   renderDeviceClock,
   renderPosition,
-  renderPresets,
   renderSky,
-  renderStatus
+  renderStatus,
+  shownDay
 } from './view.js';
 
 const TICK_MS = 250;
@@ -29,6 +31,8 @@ const hasMoved = ({ lat, lng }) =>
   Math.abs(lng - state.location.lng) > MOVEMENT_THRESHOLD_DEGREES;
 
 let map = null;
+let renderPlaces = null;
+let renderDrawings = null;
 // Whole days between today and the day on screen.
 let dayShift = 0;
 const exactTime = () =>
@@ -43,6 +47,14 @@ const tick = () => {
   // Only where the visitor is standing does their own clock mean anything.
   renderDeviceClock(result, { isHere: state.source === 'live' });
   renderSky(result, { preferDark: darkScheme.matches });
+  const day = shownDay(result.standardTime);
+  renderSum(result);
+  renderPlaces({
+    day,
+    coordinates: result.coordinates,
+    now: result.standardTime
+  });
+  renderDrawings({ result, day });
 };
 
 const setStatus = (source, notice = '') => {
@@ -118,12 +130,17 @@ const backToToday = () => {
 };
 
 const init = async () => {
-  map = createMap($('map'), { center: state.location, onPick: pick });
+  map = createMap($('map'), {
+    center: state.location,
+    onPick: pick,
+    places: PRESET_LOCATIONS
+  });
   if (!map) $('mapPanel').dataset.offline = '';
 
-  renderPresets(PRESET_LOCATIONS, ({ lat, lng }) =>
+  renderPlaces = createPlacesView(({ lat, lng }) =>
     pick({ lat, lng }, { recenter: true })
   );
+  renderDrawings = createDrawings();
   $('locateBtn').addEventListener('click', locate);
   $('retryBtn').addEventListener('click', locate);
   $('coordsForm').addEventListener('submit', submitCoordinates);
@@ -133,6 +150,8 @@ const init = async () => {
   setLocation(state.location);
   createTicker(tick, { intervalMs: TICK_MS }).start();
   window.addEventListener('resize', tick);
+  // Labels change width once Jost has arrived.
+  document.fonts?.ready.then(tick);
   darkScheme.addEventListener('change', tick);
   setStatus('idle');
   // Asking where the visitor is takes a click. Returning visitors who already

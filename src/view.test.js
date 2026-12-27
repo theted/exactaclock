@@ -7,37 +7,8 @@ import {
   describeDifference,
   parseCoordinates,
   renderClock,
-  renderPosition,
-  stripGeometry
+  renderPosition
 } from './view.js';
-
-describe('stripGeometry', () => {
-  test('centres the marker on the meridian with nothing filled', () => {
-    expect(stripGeometry(0)).toEqual({
-      position: 50,
-      fillStart: 50,
-      fillSize: 0
-    });
-  });
-
-  test('fills from the meridian towards the marker on either side', () => {
-    expect(stripGeometry(0.5)).toEqual({
-      position: 75,
-      fillStart: 50,
-      fillSize: 25
-    });
-    expect(stripGeometry(-1)).toEqual({
-      position: 0,
-      fillStart: 0,
-      fillSize: 50
-    });
-  });
-
-  test('clamps ratios beyond the zone edges', () => {
-    expect(stripGeometry(1.4).position).toBe(100);
-    expect(stripGeometry(-3).position).toBe(0);
-  });
-});
 
 describe('describeDifference', () => {
   test('east of the meridian the sun runs ahead', () => {

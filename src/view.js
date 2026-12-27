@@ -13,13 +13,17 @@ import {
   formatDuration,
   formatLongitude,
   formatOffset,
-  formatPlace,
-  formatSolarNoon
+  formatPlace
 } from './format.js';
+import { zoneNoon } from './noons.js';
 import { describeSky, getSky } from './sky.js';
 import { getSunAltitude } from './sun.js';
 
 export const $ = id => document.getElementById(id);
+
+// 12:00 UTC on the calendar day the zone clock shows.
+export const shownDay = standardTime =>
+  new Date(standardTime).setUTCHours(12, 0, 0, 0);
 
 // Writes only when the text actually changes, so the 4 Hz tick is cheap.
 const setText = (id, text) => {
@@ -38,17 +42,6 @@ const STATUS_LABELS = {
 /* ── Pure helpers (tested) ──────────────────────────────────────────── */
 
 const isZero = minutes => Math.round(Math.abs(minutes) * 60) === 0;
-
-// Where the marker sits on the zone strip, and the filled span between it and
-// the central meridian, as percentages of the strip's width.
-export const stripGeometry = ratio => {
-  const position = 50 + 50 * Math.max(-1, Math.min(1, ratio));
-  return {
-    position,
-    fillStart: Math.min(50, position),
-    fillSize: Math.abs(position - 50)
-  };
-};
 
 // The sun-versus-clock story, in words. The difference is the one between the
 // big clock (apparent time) and the zone clock: where you stand in the zone plus
@@ -135,7 +128,7 @@ const renderSun = result => {
   setText('diffDetail', detail);
   setText(
     'solarNoon',
-    formatSolarNoon(result.adjustmentMinutes, result.equationOfTimeMinutes)
+    formatClock(zoneNoon(shownDay(result.standardTime), result.coordinates))
   );
 };
 
@@ -156,19 +149,10 @@ export const renderClock = result => {
 
 // Everything that only changes when the location does.
 export const renderPosition = result => {
-  const { timezone, coordinates, nearestCity, adjustmentRatio } = result;
+  const { timezone, coordinates, nearestCity } = result;
 
   setText('placeName', formatPlace(nearestCity));
   setText('zoneName', timezone.name);
-
-  const { position, fillStart, fillSize } = stripGeometry(adjustmentRatio);
-  const strip = $('strip').style;
-  strip.setProperty('--position', `${position}%`);
-  strip.setProperty('--fill-start', `${fillStart}%`);
-  strip.setProperty('--fill-size', `${fillSize}%`);
-  setText('stripWest', formatLongitude(timezone.west));
-  setText('stripCenter', formatLongitude(timezone.center));
-  setText('stripEast', formatLongitude(timezone.east));
 
   setText('zoneFull', `${timezone.name} · ${timezone.fullName}`);
   setText(
@@ -189,18 +173,6 @@ export const renderStatus = ({ source, notice }) => {
   );
   // Dim the readouts while they still show a placeholder location.
   document.body.toggleAttribute('data-pending', source === 'locating');
-};
-
-export const renderPresets = (presets, onSelect) => {
-  const buttons = presets.map(preset => {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'chip';
-    button.textContent = preset.label;
-    button.addEventListener('click', () => onSelect(preset));
-    return button;
-  });
-  $('presets').append(...buttons);
 };
 
 // Mirrors the pin into the form, unless someone is typing in it.
@@ -231,8 +203,7 @@ export const renderSky = (
 ) => {
   const altitude = getSunAltitude(now, coordinates);
   const place = `${coordinates.lat.toFixed(3)},${coordinates.lng.toFixed(3)}`;
-  // 12:00 UTC on the calendar day the zone clock shows.
-  const day = new Date(standardTime).setUTCHours(12, 0, 0, 0);
+  const day = shownDay(standardTime);
 
   if (changed('sky', altitude.toFixed(1), preferDark)) {
     const sky = getSky(altitude, { preferDark });

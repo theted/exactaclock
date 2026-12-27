@@ -10,14 +10,8 @@ const cos = degrees => Math.cos(degrees * RAD);
 
 const julianCentury = date => (date.getTime() / 86400000 - 10957.5) / 36525;
 
-/**
- * Where the sun stands relative to the stars at an instant.
- *
- * @param {Date} date
- * @returns {{equationOfTimeMinutes: number, declination: number}} the equation
- *   of time is apparent minus mean solar time; declination is in degrees.
- */
-export const getSolarCoordinates = date => {
+// The orbit and the tilted axis at an instant, in degrees.
+const sunGeometry = date => {
   const t = julianCentury(date);
   const meanLongitude = 280.46646 + t * (36000.76983 + t * 0.0003032);
   const anomaly = 357.52911 + t * (35999.05029 - 0.0001537 * t);
@@ -33,6 +27,26 @@ export const getSolarCoordinates = date => {
     23 +
     (26 + (21.448 - t * (46.815 + t * (0.00059 - t * 0.001813))) / 60) / 60;
   const obliquity = meanObliquity + 0.00256 * cos(node);
+  return {
+    meanLongitude,
+    anomaly,
+    eccentricity,
+    centre,
+    apparentLongitude,
+    obliquity
+  };
+};
+
+/**
+ * Where the sun stands relative to the stars at an instant.
+ *
+ * @param {Date} date
+ * @returns {{equationOfTimeMinutes: number, declination: number}} the equation
+ *   of time is apparent minus mean solar time; declination is in degrees.
+ */
+export const getSolarCoordinates = date => {
+  const { meanLongitude, anomaly, eccentricity, apparentLongitude, obliquity } =
+    sunGeometry(date);
   const y = Math.tan((obliquity / 2) * RAD) ** 2;
 
   const equationOfTimeMinutes =
@@ -48,6 +62,29 @@ export const getSolarCoordinates = date => {
     equationOfTimeMinutes,
     declination: Math.asin(sin(obliquity) * sin(apparentLongitude)) * DEG
   };
+};
+
+/**
+ * The equation of time taken apart into its two causes.
+ *
+ * - orbit: the Earth moves faster when nearer the sun, so the sun runs ahead of
+ *   or behind an even pace by the "equation of centre".
+ * - tilt: even an evenly moving sun would not, because it travels along the
+ *   ecliptic while the clock counts degrees along the equator.
+ *
+ * Positive means the sun is early, as in `equationOfTimeMinutes`.
+ */
+export const getEquationOfTimeParts = date => {
+  const { centre, apparentLongitude, obliquity } = sunGeometry(date);
+  const rightAscension =
+    Math.atan2(
+      cos(obliquity) * sin(apparentLongitude),
+      cos(apparentLongitude)
+    ) * DEG;
+  // The two angles are within 3° of each other, but may straddle 0°/360°.
+  const reduction =
+    ((((apparentLongitude - rightAscension + 180) % 360) + 360) % 360) - 180;
+  return { orbitMinutes: -4 * centre, tiltMinutes: 4 * reduction };
 };
 
 const MS_PER_MINUTE = 60 * 1000;

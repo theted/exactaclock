@@ -5,38 +5,9 @@
 .ground {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 3.5rem;
   max-width: 76rem;
   margin-inline: auto;
   padding: 3rem clamp(1rem, 4vw, 3rem) 2rem;
-}
-
-.ground h2 {
-  font-size: 1.75rem;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.lede {
-  max-width: 34rem;
-  margin-top: 0.5rem;
-  color: var(--text-muted);
-  text-wrap: pretty;
-}
-
-.places .map-panel {
-  height: clamp(22rem, 60vh, 34rem);
-  margin-top: 1.25rem;
-}
-
-@media (min-width: 64rem) {
-  .ground {
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-  }
-
-  .colophon {
-    grid-column: 1 / -1;
-  }
 }
 
 /* ==========================================================================
@@ -82,110 +53,6 @@
   background: none;
   border: 0;
   cursor: pointer;
-}
-
-/* The zone as a ruler: west edge, central meridian, east edge. */
-.strip {
-  margin-top: 1.5rem;
-}
-
-.strip__track {
-  position: relative;
-  height: 0.375rem;
-  background: var(--line);
-  border-radius: var(--radius-pill);
-}
-
-.strip__fill,
-.strip__marker {
-  position: absolute;
-  transition:
-    left 0.5s var(--ease),
-    width 0.5s var(--ease);
-}
-
-.strip__fill {
-  inset-block: 0;
-  left: var(--fill-start, 50%);
-  width: var(--fill-size, 0%);
-  background: var(--sun);
-  border-radius: var(--radius-pill);
-}
-
-.strip__meridian {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 2px;
-  height: 1.125rem;
-  background: var(--text-muted);
-  border-radius: 1px;
-  translate: -50% -50%;
-}
-
-.strip__marker {
-  top: 50%;
-  left: var(--position, 50%);
-  width: 1.25rem;
-  height: 1.25rem;
-  background: var(--sun);
-  border: 3px solid var(--bg);
-  border-radius: 50%;
-  box-shadow: 0 1px 4px oklch(0% 0 0 / 0.3);
-  translate: -50% -50%;
-}
-
-.strip__scale {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin-top: 0.875rem;
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.strip__scale > span {
-  display: flex;
-  flex-direction: column;
-}
-
-.strip__scale > span:nth-child(2) {
-  align-items: center;
-}
-
-.strip__scale > span:last-child {
-  align-items: flex-end;
-}
-
-.strip__scale b {
-  font-weight: 600;
-  color: var(--text);
-}
-
-/* ==========================================================================
-   Details
-   ========================================================================== */
-
-.rows {
-  margin-top: 0.75rem;
-  border-top: 1px solid var(--line);
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-block: 0.7rem;
-  font-size: 1rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.row dt {
-  color: var(--text-muted);
-}
-
-.row dd {
-  text-align: right;
 }
 
 .disclosure {
@@ -291,47 +158,8 @@
 }
 
 /* ==========================================================================
-   How it works + footer
+   Fine print and footer
    ========================================================================== */
-
-.steps {
-  display: grid;
-  gap: 0.875rem;
-  margin-top: 0.875rem;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-}
-
-.steps li {
-  position: relative;
-  padding-left: 2.25rem;
-  font-size: 0.9375rem;
-  color: var(--text-muted);
-  text-wrap: pretty;
-  counter-increment: step;
-}
-
-.steps li::before {
-  content: counter(step);
-  position: absolute;
-  top: 0.05rem;
-  left: 0;
-  display: grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  font-size: 0.75rem;
-  font-weight: 650;
-  color: var(--sun-text);
-  background: var(--sun-soft);
-  border-radius: 50%;
-}
-
-.steps strong {
-  font-weight: 600;
-  color: var(--text);
-}
 
 .fineprint {
   margin-top: 1rem;
