@@ -1,5 +1,5 @@
-// A thin wrapper over `watchPosition` that always reaches a verdict: either a
-// stream of fixes, or exactly one error explaining why there won't be any.
+// A thin wrapper over `watchPosition` that always reaches a verdict: a stream of
+// fixes, or an error explaining why there are none (yet).
 
 const DEFAULT_TIMEOUT_MS = 12000;
 
@@ -48,8 +48,9 @@ export const createLocator = ({
     hasFix = false;
     // Some browsers never call back at all when the permission prompt is
     // suppressed, ignoring `timeout`. Without this the app would wait forever.
+    // The watch stays open: the prompt may simply not have been answered yet.
     watchdog = setTimeout(
-      () => fail(describeLocationError({ code: 3 })),
+      () => onError(describeLocationError({ code: 3 })),
       timeoutMs + 2000
     );
 

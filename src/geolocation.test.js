@@ -82,13 +82,22 @@ describe('createLocator', () => {
     );
   });
 
-  test('times out when the browser never answers at all', () => {
+  test('says so when the browser never answers at all', () => {
     locator.start();
     vi.advanceTimersByTime(3000);
     expect(onError).toHaveBeenCalledExactlyOnceWith(
       'Finding your location took too long.'
     );
-    expect(geolocation.watching).toBe(0);
+  });
+
+  test('still takes a fix from a permission prompt answered late', () => {
+    locator.start();
+    vi.advanceTimersByTime(60_000);
+    geolocation.emit(59.3, 18.1);
+    expect(onPosition).toHaveBeenCalledExactlyOnceWith({
+      lat: 59.3,
+      lng: 18.1
+    });
   });
 
   test('stop() ends the watch without reporting an error', () => {
