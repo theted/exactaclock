@@ -7,8 +7,7 @@
   overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-md);
   isolation: isolate;
 }
 
@@ -55,8 +54,8 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.45rem 0.85rem;
-  font-size: 0.8125rem;
-  font-weight: 550;
+  font: 500 0.9375rem var(--font-sans);
+  color: var(--text);
   white-space: nowrap;
   background: var(--surface-glass);
   border: 1px solid var(--line);
@@ -74,17 +73,6 @@
 .chip:hover {
   background: var(--surface);
   border-color: var(--line-strong);
-}
-
-.chip--locate .icon {
-  font-size: 1rem;
-}
-
-.chip--locate[aria-pressed='true'] {
-  color: var(--sun-text);
-  background:
-    linear-gradient(var(--sun-soft), var(--sun-soft)), var(--surface-glass);
-  border-color: var(--sun-soft);
 }
 
 .map-panel__hint {
@@ -139,7 +127,7 @@
 }
 
 .zone-meridian {
-  stroke: var(--sun);
+  stroke: var(--sun-text);
   stroke-opacity: 0.95;
   stroke-width: 2;
 }

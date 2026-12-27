@@ -1,6 +1,7 @@
 import { DEFAULT_LOCATION, PRESET_LOCATIONS } from './constants.js';
+import { addDays, shiftToDay } from './date.js';
 import { getExactTime } from './exactaclock.js';
-import { createLocator } from './geolocation.js';
+import { createLocator, hasLocationPermission } from './geolocation.js';
 import { createMap } from './map.js';
 import { createTicker } from './ticker.js';
 import {
@@ -8,8 +9,11 @@ import {
   fillCoordinateInputs,
   parseCoordinates,
   renderClock,
+  renderDate,
+  renderDeviceClock,
   renderPosition,
   renderPresets,
+  renderSky,
   renderStatus
 } from './view.js';
 
@@ -17,14 +21,29 @@ const TICK_MS = 250;
 // Movement smaller than this is GPS jitter, not travel (~110 m).
 const MOVEMENT_THRESHOLD_DEGREES = 0.001;
 
-// `source` is one of: locating, live, manual, error.
-const state = { location: DEFAULT_LOCATION, source: 'locating', notice: '' };
+// `source` is one of: idle, locating, live, manual, error.
+const state = { location: DEFAULT_LOCATION, source: 'idle', notice: '' };
 
 const hasMoved = ({ lat, lng }) =>
   Math.abs(lat - state.location.lat) > MOVEMENT_THRESHOLD_DEGREES ||
   Math.abs(lng - state.location.lng) > MOVEMENT_THRESHOLD_DEGREES;
 
 let map = null;
+// Whole days between today and the day on screen.
+let dayShift = 0;
+const exactTime = () =>
+  getExactTime(state.location, addDays(new Date(), dayShift));
+const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+// Everything that moves with time: the clock, the sky and the drawings.
+const tick = () => {
+  const result = exactTime();
+  renderClock(result);
+  renderDate(result.standardTime, { isToday: dayShift === 0 });
+  // Only where the visitor is standing does their own clock mean anything.
+  renderDeviceClock(result, { isHere: state.source === 'live' });
+  renderSky(result, { preferDark: darkScheme.matches });
+};
 
 const setStatus = (source, notice = '') => {
   Object.assign(state, { source, notice });
@@ -36,9 +55,8 @@ const setLocation = (location, options) => {
   state.location = location;
   map?.setLocation(location, options);
   fillCoordinateInputs(location);
-  const result = getExactTime(location);
-  renderPosition(result);
-  renderClock(result);
+  renderPosition(exactTime());
+  tick();
 };
 
 const locator = createLocator({
@@ -87,7 +105,19 @@ const submitCoordinates = event => {
   pick(coordinates, { recenter: true });
 };
 
-const init = () => {
+const pickDay = event => {
+  const today = getExactTime(state.location).standardTime;
+  dayShift = shiftToDay(today, Number(event.target.value));
+  tick();
+};
+
+const backToToday = () => {
+  dayShift = 0;
+  tick();
+  $('daySlider').focus();
+};
+
+const init = async () => {
   map = createMap($('map'), { center: state.location, onPick: pick });
   if (!map) $('mapPanel').dataset.offline = '';
 
@@ -97,12 +127,18 @@ const init = () => {
   $('locateBtn').addEventListener('click', locate);
   $('retryBtn').addEventListener('click', locate);
   $('coordsForm').addEventListener('submit', submitCoordinates);
+  $('daySlider').addEventListener('input', pickDay);
+  $('todayBtn').addEventListener('click', backToToday);
 
   setLocation(state.location);
-  createTicker(() => renderClock(getExactTime(state.location)), {
-    intervalMs: TICK_MS
-  }).start();
-  locate();
+  createTicker(tick, { intervalMs: TICK_MS }).start();
+  window.addEventListener('resize', tick);
+  darkScheme.addEventListener('change', tick);
+  setStatus('idle');
+  // Asking where the visitor is takes a click. Returning visitors who already
+  // said yes are located straight away.
+  const granted = await hasLocationPermission();
+  if (granted && state.source === 'idle') locate();
 };
 
 init();

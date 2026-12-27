@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
-import { createLocator, describeLocationError } from './geolocation.js';
+import {
+  createLocator,
+  describeLocationError,
+  hasLocationPermission
+} from './geolocation.js';
 
 const PERMISSION_DENIED = 1;
 const POSITION_UNAVAILABLE = 2;
@@ -82,13 +86,22 @@ describe('createLocator', () => {
     );
   });
 
-  test('times out when the browser never answers at all', () => {
+  test('says so when the browser never answers at all', () => {
     locator.start();
     vi.advanceTimersByTime(3000);
     expect(onError).toHaveBeenCalledExactlyOnceWith(
       'Finding your location took too long.'
     );
-    expect(geolocation.watching).toBe(0);
+  });
+
+  test('still takes a fix from a permission prompt answered late', () => {
+    locator.start();
+    vi.advanceTimersByTime(60_000);
+    geolocation.emit(59.3, 18.1);
+    expect(onPosition).toHaveBeenCalledExactlyOnceWith({
+      lat: 59.3,
+      lng: 18.1
+    });
   });
 
   test('stop() ends the watch without reporting an error', () => {
@@ -117,4 +130,12 @@ test('describes unknown errors generically', () => {
   expect(describeLocationError({ code: 99 })).toBe(
     'Your location could not be read.'
   );
+});
+
+test('only locates unasked when permission was already given', async () => {
+  const permissions = state => ({ query: async () => ({ state }) });
+  expect(await hasLocationPermission(permissions('granted'))).toBe(true);
+  expect(await hasLocationPermission(permissions('prompt'))).toBe(false);
+  expect(await hasLocationPermission(permissions('denied'))).toBe(false);
+  expect(await hasLocationPermission(undefined)).toBe(false);
 });

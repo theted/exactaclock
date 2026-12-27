@@ -1,4 +1,45 @@
 /* ==========================================================================
+   Ground: the page below the horizon
+   ========================================================================== */
+
+.ground {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding: 3rem clamp(1rem, 4vw, 3rem) 2rem;
+}
+
+.ground h2 {
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.lede {
+  max-width: 34rem;
+  margin-top: 0.5rem;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+.places .map-panel {
+  height: clamp(22rem, 60vh, 34rem);
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+  .ground {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .colophon {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ==========================================================================
    Brand
    ========================================================================== */
 
@@ -6,9 +47,8 @@
   display: flex;
   align-items: center;
   gap: 0.55rem;
-  font-size: 1.125rem;
-  font-weight: 650;
-  letter-spacing: -0.01em;
+  font-size: 1.375rem;
+  font-weight: 500;
 }
 
 .brand__mark {
@@ -21,95 +61,14 @@
   stroke-linejoin: round;
 }
 
-.brand__tagline {
-  margin-top: 0.375rem;
-  font-size: 0.9375rem;
-  color: var(--text-muted);
-  text-wrap: pretty;
-}
-
-/* ==========================================================================
-   Place + location status
-   ========================================================================== */
-
-.place {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
-.place__icon {
-  font-size: 1.125rem;
-  color: var(--text-muted);
-}
-
-.place__name {
-  flex: 1;
-  min-width: 0;
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-
-.status {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.2rem 0.65rem 0.2rem 0.55rem;
-  font-size: 0.75rem;
-  font-weight: 550;
-  color: var(--text-muted);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-}
-
-.status__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background: var(--sun);
-}
-
-.status[data-state='locating'] .status__dot {
-  animation: blink 0.9s ease-in-out infinite alternate;
-}
-
-.status[data-state='live'] .status__dot {
-  background: var(--live);
-  animation: ping 2s ease-out infinite;
-}
-
-.status[data-state='error'] {
-  color: var(--danger);
-}
-
-.status[data-state='error'] .status__dot {
-  background: var(--danger);
-}
-
-@keyframes blink {
-  to {
-    opacity: 0.25;
-  }
-}
-
-@keyframes ping {
-  from {
-    box-shadow: 0 0 0 0 var(--live-ring);
-  }
-  70%,
-  to {
-    box-shadow: 0 0 0 0.4rem transparent;
-  }
-}
-
 .notice {
-  margin-bottom: 1.5rem;
+  max-width: 34rem;
+  margin-top: 0.875rem;
   padding: 0.75rem 0.9rem;
   font-size: 0.875rem;
-  background: var(--danger-soft);
+  color: var(--text);
+  background: var(--surface);
+  border-left: 4px solid var(--danger);
   border-radius: var(--radius-md);
   text-wrap: pretty;
 }
@@ -123,111 +82,6 @@
   background: none;
   border: 0;
   cursor: pointer;
-}
-
-/* ==========================================================================
-   Solar time
-   ========================================================================== */
-
-.clock {
-  margin-top: 0.5rem;
-  font-size: clamp(4rem, 19vw, 5.75rem);
-  font-weight: 300;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  font-variant-numeric: tabular-nums;
-}
-
-.clock output {
-  display: block;
-}
-
-.clock__seconds {
-  margin-left: 0.06em;
-  font-size: 0.42em;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  color: var(--text-faint);
-}
-
-.hero__date {
-  margin-top: 0.625rem;
-  color: var(--text-muted);
-}
-
-.compare {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1px;
-  margin-top: 1.5rem;
-  overflow: hidden;
-  background: var(--line);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-}
-
-.compare__item {
-  padding: 0.75rem 1rem;
-  background: var(--surface);
-}
-
-.compare dt {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
-  color: var(--text-muted);
-}
-
-.compare dd {
-  margin-top: 0.125rem;
-  font-size: 1.375rem;
-  letter-spacing: -0.01em;
-  font-variant-numeric: tabular-nums;
-}
-
-.tag {
-  padding: 0.05rem 0.4rem;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: var(--text);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 0.375rem;
-}
-
-/* ==========================================================================
-   Sun vs. clock
-   ========================================================================== */
-
-.card {
-  padding: 1.25rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-}
-
-.diff__summary {
-  margin-top: 0.625rem;
-  color: var(--text-muted);
-}
-
-.diff__amount {
-  display: block;
-  font-size: 1.75rem;
-  font-weight: 650;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-  color: var(--sun-text);
-}
-
-.diff__detail {
-  margin-top: 1.25rem;
-  font-size: 0.875rem;
-  color: var(--text-muted);
-  text-wrap: pretty;
 }
 
 /* The zone as a ruler: west edge, central meridian, east edge. */
@@ -275,7 +129,7 @@
   width: 1.25rem;
   height: 1.25rem;
   background: var(--sun);
-  border: 3px solid var(--surface);
+  border: 3px solid var(--bg);
   border-radius: 50%;
   box-shadow: 0 1px 4px oklch(0% 0 0 / 0.3);
   translate: -50% -50%;
@@ -322,7 +176,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding-block: 0.7rem;
-  font-size: 0.9375rem;
+  font-size: 1rem;
   border-bottom: 1px solid var(--line);
 }
 

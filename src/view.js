@@ -1,4 +1,11 @@
 import {
+  dayArc,
+  describeDaylight,
+  drawAnalemma,
+  drawDayArc
+} from './charts.js';
+import { dayOfYear, daysInYear } from './date.js';
+import {
   formatClock,
   formatCoordinates,
   formatDate,
@@ -9,6 +16,8 @@ import {
   formatPlace,
   formatSolarNoon
 } from './format.js';
+import { describeSky, getSky } from './sky.js';
+import { getSunAltitude } from './sun.js';
 
 export const $ = id => document.getElementById(id);
 
@@ -19,6 +28,7 @@ const setText = (id, text) => {
 };
 
 const STATUS_LABELS = {
+  idle: 'Starting at Greenwich',
   locating: 'Locating…',
   live: 'Live location',
   manual: 'Pinned on map',
@@ -26,6 +36,8 @@ const STATUS_LABELS = {
 };
 
 /* ── Pure helpers (tested) ──────────────────────────────────────────── */
+
+const isZero = minutes => Math.round(Math.abs(minutes) * 60) === 0;
 
 // Where the marker sits on the zone strip, and the filled span between it and
 // the central meridian, as percentages of the strip's width.
@@ -38,30 +50,59 @@ export const stripGeometry = ratio => {
   };
 };
 
-// The sun-versus-clock story, in words.
+// The sun-versus-clock story, in words. The difference is the one between the
+// big clock (apparent time) and the zone clock: where you stand in the zone plus
+// the equation of time.
 export const describeDifference = ({
   adjustmentMinutes,
+  equationOfTimeMinutes = 0,
   timezone,
   closestTimezones: [{ distanceKm }]
 }) => {
   const zone = timezone.name;
   const meridian = `${formatLongitude(timezone.center)} meridian`;
-  const agree = `where the sun and ${zone} clocks agree exactly.`;
+  const total = adjustmentMinutes + equationOfTimeMinutes;
 
-  if (Math.round(Math.abs(adjustmentMinutes) * 60) === 0) {
-    return {
-      amount: 'In step',
-      direction: `with ${zone} clocks`,
-      detail: `You’re right on the ${meridian}, ${agree}`
-    };
+  const place = isZero(adjustmentMinutes)
+    ? `You’re right on the ${meridian}, so where you stand adds nothing.`
+    : `You’re ${formatDistance(distanceKm)} ${adjustmentMinutes > 0 ? 'east' : 'west'} of the ${meridian}, which puts the sun ${formatDuration(adjustmentMinutes)} ${adjustmentMinutes > 0 ? 'ahead' : 'behind'}.`;
+  const season = isZero(equationOfTimeMinutes)
+    ? ''
+    : ` At this time of year the sun itself runs ${formatDuration(equationOfTimeMinutes)} ${equationOfTimeMinutes > 0 ? 'early' : 'late'}.`;
+  const detail = `${place}${season}`;
+
+  if (isZero(total)) {
+    return { amount: 'In step', direction: `with ${zone} clocks`, detail };
   }
 
-  const ahead = adjustmentMinutes > 0;
   return {
-    amount: formatDuration(adjustmentMinutes),
-    direction: `${ahead ? 'ahead of' : 'behind'} ${zone} clocks`,
-    detail: `You’re ${formatDistance(distanceKm)} ${ahead ? 'east' : 'west'} of the ${meridian}, ${agree}`
+    amount: formatDuration(total),
+    direction: `${total > 0 ? 'ahead of' : 'behind'} ${zone} clocks`,
+    detail
   };
+};
+
+// The wall clock in front of a visitor follows political borders and daylight
+// saving, which the zones here don't. `deviceOffsetMinutes` is east of UTC.
+export const describeDeviceClock = (
+  { timezone, solarOffsetMinutes, equationOfTimeMinutes },
+  deviceOffsetMinutes
+) => {
+  if (deviceOffsetMinutes === timezone.offset * 60) return '';
+  const difference =
+    solarOffsetMinutes + equationOfTimeMinutes - deviceOffsetMinutes;
+  const gap = isZero(difference)
+    ? 'in step with'
+    : `${formatDuration(difference)} ${difference > 0 ? 'ahead of' : 'behind'}`;
+  return `This device is set to UTC${formatOffset(deviceOffsetMinutes)}, for daylight saving or a border. Against its clock the sun is ${gap}.`;
+};
+
+export const renderDeviceClock = (result, { isHere }) => {
+  const text = isHere
+    ? describeDeviceClock(result, -result.now.getTimezoneOffset())
+    : '';
+  setText('deviceClock', text);
+  $('deviceClock').hidden = !text;
 };
 
 const inRange = (value, limit) =>
@@ -85,13 +126,23 @@ export const parseCoordinates = (latText, lngText) => {
 
 /* ── Rendering ──────────────────────────────────────────────────────── */
 
-// Everything that moves with the second hand.
-export const renderClock = ({
-  now,
-  exactTime,
-  apparentTime = exactTime,
-  standardTime
-}) => {
+// The verdict and solar noon depend on the date as well as the place, so they
+// are redrawn on every tick: setText only touches the DOM when they change.
+const renderSun = result => {
+  const { amount, direction, detail } = describeDifference(result);
+  setText('diffAmount', amount === 'In step' ? 'in step' : amount);
+  setText('diffDirection', direction);
+  setText('diffDetail', detail);
+  setText(
+    'solarNoon',
+    formatSolarNoon(result.adjustmentMinutes, result.equationOfTimeMinutes)
+  );
+};
+
+// Everything that moves with the clock.
+export const renderClock = result => {
+  const { now, exactTime, apparentTime, standardTime } = result;
+  renderSun(result);
   const solar = formatClock(apparentTime);
   setText('solarHm', solar.slice(0, 5));
   setText('solarSec', solar.slice(5));
@@ -106,14 +157,9 @@ export const renderClock = ({
 // Everything that only changes when the location does.
 export const renderPosition = result => {
   const { timezone, coordinates, nearestCity, adjustmentRatio } = result;
-  const { amount, direction, detail } = describeDifference(result);
 
   setText('placeName', formatPlace(nearestCity));
   setText('zoneName', timezone.name);
-
-  setText('diffAmount', amount);
-  setText('diffDirection', direction);
-  setText('diffDetail', detail);
 
   const { position, fillStart, fillSize } = stripGeometry(adjustmentRatio);
   const strip = $('strip').style;
@@ -125,10 +171,6 @@ export const renderPosition = result => {
   setText('stripEast', formatLongitude(timezone.east));
 
   setText('zoneFull', `${timezone.name} · ${timezone.fullName}`);
-  setText(
-    'solarNoon',
-    formatSolarNoon(result.adjustmentMinutes, result.equationOfTimeMinutes)
-  );
   setText(
     'solarOffset',
     formatOffset(result.solarOffsetMinutes, { seconds: true })
@@ -166,4 +208,73 @@ export const fillCoordinateInputs = ({ lat, lng }) => {
   if ($('coordsForm').contains(document.activeElement)) return;
   $('latInput').value = lat.toFixed(4);
   $('lngInput').value = lng.toFixed(4);
+};
+
+/* ── Sky and drawings ───────────────────────────────────────────────── */
+
+const MINUTE_MS = 60 * 1000;
+
+// Skips a redraw when nothing it depends on has changed since the last one.
+const changed = (() => {
+  const seen = new Map();
+  return (name, ...parts) => {
+    const key = parts.join('|');
+    if (seen.get(name) === key) return false;
+    seen.set(name, key);
+    return true;
+  };
+})();
+
+export const renderSky = (
+  { now, standardTime, coordinates },
+  { preferDark = false } = {}
+) => {
+  const altitude = getSunAltitude(now, coordinates);
+  const place = `${coordinates.lat.toFixed(3)},${coordinates.lng.toFixed(3)}`;
+  // 12:00 UTC on the calendar day the zone clock shows.
+  const day = new Date(standardTime).setUTCHours(12, 0, 0, 0);
+
+  if (changed('sky', altitude.toFixed(1), preferDark)) {
+    const sky = getSky(altitude, { preferDark });
+    const style = document.documentElement.style;
+    style.setProperty('--sky-top', sky.top);
+    style.setProperty('--sky-middle', sky.middle);
+    style.setProperty('--sky-horizon', sky.horizon);
+    style.setProperty('--ink', sky.ink);
+    style.setProperty('--ink-soft', sky.inkSoft);
+    style.setProperty('--stars', sky.stars.toFixed(2));
+    $('themeColor')?.setAttribute('content', sky.top);
+    setText('skyState', describeSky(altitude));
+  }
+
+  if (changed('analemma', day, place)) {
+    drawAnalemma($('analemma'), day, coordinates);
+  }
+
+  const svg = $('dayArc');
+  const size = { width: svg.clientWidth, height: svg.clientHeight };
+  const minute = Math.floor(now.getTime() / MINUTE_MS);
+  if (changed('arc', day, place, minute, size.width, size.height)) {
+    const arc = dayArc(day, coordinates);
+    drawDayArc(svg, arc, now, size);
+    setText('daylight', describeDaylight(arc));
+  }
+};
+
+// `date` is the day on screen, as the zone clock reads it.
+export const renderDate = (date, { isToday }) => {
+  const label = date.toLocaleDateString(undefined, {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long'
+  });
+  const slider = $('daySlider');
+  const max = String(daysInYear(date.getUTCFullYear()) - 1);
+  const value = String(dayOfYear(date));
+  if (slider.max !== max) slider.max = max;
+  if (slider.value !== value) slider.value = value;
+  slider.setAttribute('aria-valuetext', label);
+  setText('dayLabel', isToday ? `Today, ${label}` : label);
+  setText('onDate', isToday ? '' : ` on ${label}`);
+  $('todayBtn').hidden = isToday;
 };
