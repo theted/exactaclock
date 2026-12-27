@@ -361,3 +361,27 @@
     display: none;
   }
 }
+
+/* ── Another date ───────────────────────────────────────────────────── */
+
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.when label {
+  min-width: 10rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.when input {
+  flex: 1 1 10rem;
+  max-width: 16rem;
+  accent-color: var(--sun);
+  cursor: pointer;
+}

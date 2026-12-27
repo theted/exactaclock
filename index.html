@@ -77,7 +77,9 @@
             </button>
           </p>
 
-          <h3 class="readout__label" id="solarLabel">Sun time here</h3>
+          <h3 class="readout__label" id="solarLabel">
+            Sun time here<span id="onDate"></span>
+          </h3>
           <p class="clock pending-fade">
             <output id="solarTime" aria-labelledby="solarLabel" aria-live="off"
               ><span id="solarHm">--:--</span
@@ -101,6 +103,13 @@
 
         <figure class="analemma pending-fade">
           <svg id="analemma" viewBox="0 0 400 400" role="img"></svg>
+          <div class="when">
+            <label for="daySlider" id="dayLabel">Today</label>
+            <input type="range" id="daySlider" min="0" max="364" step="1" />
+            <button type="button" class="pill" id="todayBtn" hidden>
+              Back to today
+            </button>
+          </div>
           <figcaption>
             The sun at clock noon, all year round. The farther from the middle
             line, the more wrong the clock.

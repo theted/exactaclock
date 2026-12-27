@@ -4,6 +4,7 @@ import {
   drawAnalemma,
   drawDayArc
 } from './charts.js';
+import { dayOfYear, daysInYear } from './date.js';
 import {
   formatClock,
   formatCoordinates,
@@ -235,4 +236,22 @@ export const renderSky = (
     drawDayArc(svg, arc, now, size);
     setText('daylight', describeDaylight(arc));
   }
+};
+
+// `date` is the day on screen, as the zone clock reads it.
+export const renderDate = (date, { isToday }) => {
+  const label = date.toLocaleDateString(undefined, {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long'
+  });
+  const slider = $('daySlider');
+  const max = String(daysInYear(date.getUTCFullYear()) - 1);
+  const value = String(dayOfYear(date));
+  if (slider.max !== max) slider.max = max;
+  if (slider.value !== value) slider.value = value;
+  slider.setAttribute('aria-valuetext', label);
+  setText('dayLabel', isToday ? `Today, ${label}` : label);
+  setText('onDate', isToday ? '' : ` on ${label}`);
+  $('todayBtn').hidden = isToday;
 };

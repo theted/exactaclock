@@ -1,4 +1,5 @@
 import { DEFAULT_LOCATION, PRESET_LOCATIONS } from './constants.js';
+import { addDays, shiftToDay } from './date.js';
 import { getExactTime } from './exactaclock.js';
 import { createLocator, hasLocationPermission } from './geolocation.js';
 import { createMap } from './map.js';
@@ -8,6 +9,7 @@ import {
   fillCoordinateInputs,
   parseCoordinates,
   renderClock,
+  renderDate,
   renderPosition,
   renderPresets,
   renderSky,
@@ -26,12 +28,17 @@ const hasMoved = ({ lat, lng }) =>
   Math.abs(lng - state.location.lng) > MOVEMENT_THRESHOLD_DEGREES;
 
 let map = null;
+// Whole days between today and the day on screen.
+let dayShift = 0;
+const exactTime = () =>
+  getExactTime(state.location, addDays(new Date(), dayShift));
 const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
 
 // Everything that moves with time: the clock, the sky and the drawings.
 const tick = () => {
-  const result = getExactTime(state.location);
+  const result = exactTime();
   renderClock(result);
+  renderDate(result.standardTime, { isToday: dayShift === 0 });
   renderSky(result, { preferDark: darkScheme.matches });
 };
 
@@ -45,7 +52,7 @@ const setLocation = (location, options) => {
   state.location = location;
   map?.setLocation(location, options);
   fillCoordinateInputs(location);
-  renderPosition(getExactTime(location));
+  renderPosition(exactTime());
   tick();
 };
 
@@ -95,6 +102,18 @@ const submitCoordinates = event => {
   pick(coordinates, { recenter: true });
 };
 
+const pickDay = event => {
+  const today = getExactTime(state.location).standardTime;
+  dayShift = shiftToDay(today, Number(event.target.value));
+  tick();
+};
+
+const backToToday = () => {
+  dayShift = 0;
+  tick();
+  $('daySlider').focus();
+};
+
 const init = () => {
   map = createMap($('map'), { center: state.location, onPick: pick });
   if (!map) $('mapPanel').dataset.offline = '';
@@ -105,6 +124,8 @@ const init = () => {
   $('locateBtn').addEventListener('click', locate);
   $('retryBtn').addEventListener('click', locate);
   $('coordsForm').addEventListener('submit', submitCoordinates);
+  $('daySlider').addEventListener('input', pickDay);
+  $('todayBtn').addEventListener('click', backToToday);
 
   setLocation(state.location);
   createTicker(tick, { intervalMs: TICK_MS }).start();
