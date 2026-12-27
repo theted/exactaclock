@@ -50,7 +50,11 @@ Latitude _is_ used for the "nearest city" readout, via the Haversine formula.
 - **🕛 Today's arc**: sunrise, sunset and sun noon against clock noon, including days when
   the sun never rises or never sets
 - **📅 Another date**: slide through the year and watch the sun go round the figure of eight
-- **🗺️ Another place**: tap the map, drag the pin, pick a city or type coordinates
+- **🗺️ Another place**: 33 one-tap places, twelve in southern Sweden; or tap the map, drag
+  the pin, or type coordinates
+- **📏 Noon crosses the zone**: the places of a zone set out where the sun reaches them, so one
+  clock turns out to have many noons
+- **➕ The sum**: zone clock, plus where you stand, plus the time of year, equals sun time
 - **📍 Location when you ask**: "My location" follows you as you move, and compares the sun
   with your device's own clock when that runs on another offset
 - **🌗 Light and dark**: the page below the horizon follows your system preference; with a
@@ -115,7 +119,7 @@ exactaclock/
 ├── vitest.config.js
 └── src/
     ├── app.js            # Controller: state and wiring
-    ├── view.js           # DOM rendering, plus the copy and strip geometry
+    ├── view.js           # DOM rendering and copy, above the horizon
     ├── map.js            # Leaflet map, zone overlay and pin
     ├── geolocation.js    # watchPosition wrapper that always reaches a verdict
     ├── constants.js      # Timezone bands, cities, presets
@@ -124,12 +128,18 @@ exactaclock/
     ├── sky.js            # Sky colours from the sun's altitude
     ├── charts.js         # The analemma and the day's arc (SVG)
     ├── date.js           # Looking at another day
+    ├── noons.js          # Sun noon per place, and the ruler's label layout
+    ├── places-view.js    # The ruler and the list of places
+    ├── sum.js            # The terms of the sum
+    ├── ground-view.js    # The sum and the "How it works" drawings
+    ├── roving.js         # Arrow-key focus for the sets of places
     ├── format.js         # Display formatting
     ├── fonts/            # Jost (SIL Open Font License)
     ├── styles/
     │   ├── base.css      # Design tokens, base elements, page layout
     │   ├── components.css
     │   ├── sky.css       # The first screen
+    │   ├── ground.css    # Below the horizon
     │   └── map.css       # Map panel, overlay, Leaflet restyling
     └── *.test.js         # One test file per module
 ```
@@ -178,6 +188,9 @@ const result = getExactTime({ lat: 59.3293, lng: 18.0686 }); // Stockholm
 | `getNearestCity(coords)`                    | Closest city by great-circle distance            |
 | `calculateDistance(lat1, lng1, lat2, lng2)` | Haversine distance in km                         |
 | `normalizeLongitude(lng)`                   | Folds a longitude into [-180, 180]               |
+
+The places offered are in `PLACE_GROUPS` (`src/constants.js`). Each must have a real standard
+time equal to its 15° zone, which a test checks against its IANA zone.
 
 ## Browser support
 
