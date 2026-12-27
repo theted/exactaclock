@@ -93,13 +93,23 @@ export const parseCoordinates = (latText, lngText) => {
 
 /* ── Rendering ──────────────────────────────────────────────────────── */
 
-// Everything that moves with the second hand.
-export const renderClock = ({
-  now,
-  exactTime,
-  apparentTime = exactTime,
-  standardTime
-}) => {
+// The verdict and solar noon depend on the date as well as the place, so they
+// are redrawn on every tick: setText only touches the DOM when they change.
+const renderSun = result => {
+  const { amount, direction, detail } = describeDifference(result);
+  setText('diffAmount', amount);
+  setText('diffDirection', direction);
+  setText('diffDetail', detail);
+  setText(
+    'solarNoon',
+    formatSolarNoon(result.adjustmentMinutes, result.equationOfTimeMinutes)
+  );
+};
+
+// Everything that moves with the clock.
+export const renderClock = result => {
+  const { now, exactTime, apparentTime, standardTime } = result;
+  renderSun(result);
   const solar = formatClock(apparentTime);
   setText('solarHm', solar.slice(0, 5));
   setText('solarSec', solar.slice(5));
@@ -114,14 +124,9 @@ export const renderClock = ({
 // Everything that only changes when the location does.
 export const renderPosition = result => {
   const { timezone, coordinates, nearestCity, adjustmentRatio } = result;
-  const { amount, direction, detail } = describeDifference(result);
 
   setText('placeName', formatPlace(nearestCity));
   setText('zoneName', timezone.name);
-
-  setText('diffAmount', amount);
-  setText('diffDirection', direction);
-  setText('diffDetail', detail);
 
   const { position, fillStart, fillSize } = stripGeometry(adjustmentRatio);
   const strip = $('strip').style;
@@ -133,10 +138,6 @@ export const renderPosition = result => {
   setText('stripEast', formatLongitude(timezone.east));
 
   setText('zoneFull', `${timezone.name} · ${timezone.fullName}`);
-  setText(
-    'solarNoon',
-    formatSolarNoon(result.adjustmentMinutes, result.equationOfTimeMinutes)
-  );
   setText(
     'solarOffset',
     formatOffset(result.solarOffsetMinutes, { seconds: true })

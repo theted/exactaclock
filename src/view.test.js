@@ -1,7 +1,14 @@
-import { describe, expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { beforeEach, describe, expect, test } from 'vitest';
 
 import { getExactTime } from './exactaclock.js';
-import { describeDifference, parseCoordinates, stripGeometry } from './view.js';
+import {
+  describeDifference,
+  parseCoordinates,
+  renderClock,
+  renderPosition,
+  stripGeometry
+} from './view.js';
 
 describe('stripGeometry', () => {
   test('centres the marker on the meridian with nothing filled', () => {
@@ -98,5 +105,30 @@ describe('parseCoordinates', () => {
       field: 'lngInput',
       error: 'Longitude must be between -180 and 180.'
     });
+  });
+});
+
+describe('a clock left open for days', () => {
+  const stockholm = { lat: 59.3293, lng: 18.0686 };
+  const text = id => document.getElementById(id).textContent;
+
+  beforeEach(() => {
+    const page = new DOMParser().parseFromString(
+      readFileSync('index.html', 'utf8'),
+      'text/html'
+    );
+    document.body.replaceChildren(...page.body.children);
+  });
+
+  test('moves solar noon and the verdict on with the calendar', () => {
+    const then = getExactTime(stockholm, new Date('2025-02-11T11:00:00Z'));
+    const later = getExactTime(stockholm, new Date('2025-11-03T11:00:00Z'));
+    renderPosition(then);
+    renderClock(then);
+    const stale = [text('solarNoon'), text('diffAmount')];
+
+    renderClock(later);
+    expect(text('solarNoon')).not.toBe(stale[0]);
+    expect(text('diffAmount')).not.toBe(stale[1]);
   });
 });
