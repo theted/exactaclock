@@ -10,6 +10,7 @@ import {
   renderClock,
   renderPosition,
   renderPresets,
+  renderSky,
   renderStatus
 } from './view.js';
 
@@ -25,6 +26,14 @@ const hasMoved = ({ lat, lng }) =>
   Math.abs(lng - state.location.lng) > MOVEMENT_THRESHOLD_DEGREES;
 
 let map = null;
+const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+// Everything that moves with time: the clock, the sky and the drawings.
+const tick = () => {
+  const result = getExactTime(state.location);
+  renderClock(result);
+  renderSky(result, { preferDark: darkScheme.matches });
+};
 
 const setStatus = (source, notice = '') => {
   Object.assign(state, { source, notice });
@@ -36,9 +45,8 @@ const setLocation = (location, options) => {
   state.location = location;
   map?.setLocation(location, options);
   fillCoordinateInputs(location);
-  const result = getExactTime(location);
-  renderPosition(result);
-  renderClock(result);
+  renderPosition(getExactTime(location));
+  tick();
 };
 
 const locator = createLocator({
@@ -99,9 +107,9 @@ const init = () => {
   $('coordsForm').addEventListener('submit', submitCoordinates);
 
   setLocation(state.location);
-  createTicker(() => renderClock(getExactTime(state.location)), {
-    intervalMs: TICK_MS
-  }).start();
+  createTicker(tick, { intervalMs: TICK_MS }).start();
+  window.addEventListener('resize', tick);
+  darkScheme.addEventListener('change', tick);
   setStatus('idle');
   // Asking where the visitor is takes a click. Returning visitors who already
   // said yes are located straight away.

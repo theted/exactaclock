@@ -1,4 +1,10 @@
 import {
+  dayArc,
+  describeDaylight,
+  drawAnalemma,
+  drawDayArc
+} from './charts.js';
+import {
   formatClock,
   formatCoordinates,
   formatDate,
@@ -9,6 +15,8 @@ import {
   formatPlace,
   formatSolarNoon
 } from './format.js';
+import { describeSky, getSky } from './sky.js';
+import { getSunAltitude } from './sun.js';
 
 export const $ = id => document.getElementById(id);
 
@@ -19,7 +27,7 @@ const setText = (id, text) => {
 };
 
 const STATUS_LABELS = {
-  idle: 'Greenwich for now',
+  idle: 'Starting at Greenwich',
   locating: 'Locating…',
   live: 'Live location',
   manual: 'Pinned on map',
@@ -98,7 +106,7 @@ export const parseCoordinates = (latText, lngText) => {
 // are redrawn on every tick: setText only touches the DOM when they change.
 const renderSun = result => {
   const { amount, direction, detail } = describeDifference(result);
-  setText('diffAmount', amount);
+  setText('diffAmount', amount === 'In step' ? 'in step' : amount);
   setText('diffDirection', direction);
   setText('diffDetail', detail);
   setText(
@@ -176,4 +184,55 @@ export const fillCoordinateInputs = ({ lat, lng }) => {
   if ($('coordsForm').contains(document.activeElement)) return;
   $('latInput').value = lat.toFixed(4);
   $('lngInput').value = lng.toFixed(4);
+};
+
+/* ── Sky and drawings ───────────────────────────────────────────────── */
+
+const MINUTE_MS = 60 * 1000;
+
+// Skips a redraw when nothing it depends on has changed since the last one.
+const changed = (() => {
+  const seen = new Map();
+  return (name, ...parts) => {
+    const key = parts.join('|');
+    if (seen.get(name) === key) return false;
+    seen.set(name, key);
+    return true;
+  };
+})();
+
+export const renderSky = (
+  { now, standardTime, coordinates },
+  { preferDark = false } = {}
+) => {
+  const altitude = getSunAltitude(now, coordinates);
+  const place = `${coordinates.lat.toFixed(3)},${coordinates.lng.toFixed(3)}`;
+  // 12:00 UTC on the calendar day the zone clock shows.
+  const day = new Date(standardTime).setUTCHours(12, 0, 0, 0);
+
+  if (changed('sky', altitude.toFixed(1), preferDark)) {
+    const sky = getSky(altitude, { preferDark });
+    const style = document.documentElement.style;
+    style.setProperty('--sky-top', sky.top);
+    style.setProperty('--sky-middle', sky.middle);
+    style.setProperty('--sky-horizon', sky.horizon);
+    style.setProperty('--ink', sky.ink);
+    style.setProperty('--ink-soft', sky.inkSoft);
+    style.setProperty('--stars', sky.stars.toFixed(2));
+    $('themeColor')?.setAttribute('content', sky.top);
+    setText('skyState', describeSky(altitude));
+  }
+
+  if (changed('analemma', day, place)) {
+    drawAnalemma($('analemma'), day, coordinates);
+  }
+
+  const svg = $('dayArc');
+  const size = { width: svg.clientWidth, height: svg.clientHeight };
+  const minute = Math.floor(now.getTime() / MINUTE_MS);
+  if (changed('arc', day, place, minute, size.width, size.height)) {
+    const arc = dayArc(day, coordinates);
+    drawDayArc(svg, arc, now, size);
+    setText('daylight', describeDaylight(arc));
+  }
 };

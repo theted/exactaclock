@@ -49,3 +49,75 @@ export const getSolarCoordinates = date => {
     declination: Math.asin(sin(obliquity) * sin(apparentLongitude)) * DEG
   };
 };
+
+const MS_PER_MINUTE = 60 * 1000;
+const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
+// The sun's upper edge touches the horizon when its centre is this far below
+// it: 34' of refraction plus 16' of solar radius.
+const HORIZON_ALTITUDE = -0.833;
+
+// Height of the sun's centre above the horizon, in degrees.
+export const getSunAltitude = (date, { lat, lng }) => {
+  const { equationOfTimeMinutes, declination } = getSolarCoordinates(date);
+  const utcMinutes = (date.getTime() % MS_PER_DAY) / MS_PER_MINUTE;
+  const hourAngle = (utcMinutes + equationOfTimeMinutes + 4 * lng) / 4 - 180;
+  return (
+    Math.asin(
+      sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle)
+    ) * DEG
+  );
+};
+
+// Degrees of hour angle between noon and sunrise. 0 means the sun stays down
+// all day, 180 that it never sets.
+const halfDayArc = (lat, declination) => {
+  const cosine =
+    (sin(HORIZON_ALTITUDE) - sin(lat) * sin(declination)) /
+    (cos(lat) * cos(declination));
+  return Math.acos(Math.min(1, Math.max(-1, cosine))) * DEG;
+};
+
+/**
+ * Solar noon, sunrise and sunset for one day at one place.
+ *
+ * @param {number} noonUtc epoch milliseconds of 12:00 UTC on the calendar day
+ * @param {{lat: number, lng: number}} coordinates
+ * @returns {{noon: Date, sunrise: Date?, sunset: Date?, noonAltitude: number,
+ *   polar: 'day' | 'night' | null}}
+ */
+export const getSunEvents = (noonUtc, coordinates) => {
+  const meanNoon = noonUtc - coordinates.lng * 4 * MS_PER_MINUTE;
+  const transit = instant =>
+    new Date(
+      meanNoon -
+        getSolarCoordinates(instant).equationOfTimeMinutes * MS_PER_MINUTE
+    );
+  const noon = transit(transit(new Date(meanNoon)));
+  const arc = halfDayArc(
+    coordinates.lat,
+    getSolarCoordinates(noon).declination
+  );
+  const polar = arc === 0 ? 'night' : arc === 180 ? 'day' : null;
+
+  // Refine once, with the sun's position at the event rather than at noon.
+  const event = direction => {
+    const guess = new Date(
+      noon.getTime() + direction * arc * 4 * MS_PER_MINUTE
+    );
+    const refined = halfDayArc(
+      coordinates.lat,
+      getSolarCoordinates(guess).declination
+    );
+    return new Date(
+      transit(guess).getTime() + direction * refined * 4 * MS_PER_MINUTE
+    );
+  };
+
+  return {
+    noon,
+    sunrise: polar ? null : event(-1),
+    sunset: polar ? null : event(1),
+    noonAltitude: getSunAltitude(noon, coordinates),
+    polar
+  };
+};

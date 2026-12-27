@@ -9,16 +9,7 @@
       content="Exactaclock shows the solar time at your exact longitude, and how far it drifts from the clock your timezone rounds it to."
     />
     <meta name="color-scheme" content="light dark" />
-    <meta
-      name="theme-color"
-      content="#0e0e11"
-      media="(prefers-color-scheme: dark)"
-    />
-    <meta
-      name="theme-color"
-      content="#faf9f7"
-      media="(prefers-color-scheme: light)"
-    />
+    <meta name="theme-color" id="themeColor" content="#04061a" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23f59e0b' stroke-width='2.5' stroke-linecap='round'%3E%3Ccircle cx='16' cy='16' r='8.5'/%3E%3Cpath d='M16 12v4.5l2.75 1.75M16 2v3M16 27v3M2 16h3M27 16h3M6.1 6.1l2.1 2.1M23.8 23.8l2.1 2.1M6.1 25.9l2.1-2.1M23.8 8.2l2.1-2.1'/%3E%3C/svg%3E"
@@ -29,32 +20,23 @@
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
       crossorigin=""
     />
+    <link
+      rel="preload"
+      href="src/fonts/jost-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <link rel="stylesheet" href="src/styles/base.css" />
     <link rel="stylesheet" href="src/styles/components.css" />
+    <link rel="stylesheet" href="src/styles/sky.css" />
     <link rel="stylesheet" href="src/styles/map.css" />
   </head>
   <body>
-    <svg hidden>
-      <symbol id="icon-sun" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="4" />
-        <path
-          d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-        />
-      </symbol>
-      <symbol id="icon-pin" viewBox="0 0 24 24">
-        <path d="M12 21.5s-7-6.1-7-11.6a7 7 0 0 1 14 0c0 5.5-7 11.6-7 11.6Z" />
-        <circle cx="12" cy="9.75" r="2.5" />
-      </symbol>
-      <symbol id="icon-locate" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="7" />
-        <circle cx="12" cy="12" r="2.5" fill="currentColor" />
-        <path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
-      </symbol>
-    </svg>
-
-    <main class="layout">
-      <!-- ── Brand ───────────────────────────────────────────────────── -->
-      <header class="brand">
+    <!-- The first screen is the sky over the chosen place: its colour follows
+         the real height of the sun. -->
+    <section class="sky" id="sky" aria-label="The sun right now">
+      <header class="top">
         <h1 class="brand__name">
           <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
             <circle cx="16" cy="16" r="8.5" />
@@ -64,142 +46,102 @@
           </svg>
           Exactaclock
         </h1>
-        <p class="brand__tagline">
-          Your clock rounds the sun to the nearest hour. This one doesn’t.
-        </p>
-      </header>
-
-      <!-- ── Solar time ──────────────────────────────────────────────── -->
-      <section class="hero" aria-labelledby="solarLabel">
-        <div class="place">
-          <svg class="icon place__icon" aria-hidden="true">
-            <use href="#icon-pin" />
-          </svg>
-          <p class="place__name" id="placeName">Royal Observatory</p>
-          <p class="status" id="status" data-state="idle">
-            <span class="status__dot" aria-hidden="true"></span>
-            <span id="statusText">Greenwich for now</span>
-          </p>
-        </div>
-
-        <p class="notice" id="notice" role="status" hidden>
-          <span id="noticeText"></span>
-          <button type="button" class="link-button" id="retryBtn">
-            Try again
-          </button>
-        </p>
-
-        <h2 class="eyebrow eyebrow--sun" id="solarLabel">
-          <svg class="icon" aria-hidden="true"><use href="#icon-sun" /></svg>
-          Apparent solar time
-        </h2>
-        <p class="clock pending-fade">
-          <output id="solarTime" aria-labelledby="solarLabel" aria-live="off"
-            ><span id="solarHm">--:--</span
-            ><span class="clock__seconds" id="solarSec">:--</span></output
-          >
-        </p>
-        <p class="hero__date" id="solarDate">—</p>
-
-        <dl class="compare pending-fade">
-          <div class="compare__item">
-            <dt>Mean solar time</dt>
-            <dd id="meanTime">--:--:--</dd>
-          </div>
-          <div class="compare__item">
-            <dt>Zone clock <span class="tag" id="zoneName">UTC+0</span></dt>
-            <dd id="zoneTime">--:--:--</dd>
-          </div>
-          <div class="compare__item">
-            <dt>UTC</dt>
-            <dd id="utcTime">--:--:--</dd>
-          </div>
-        </dl>
-      </section>
-
-      <!-- ── Sun vs. clock ───────────────────────────────────────────── -->
-      <section class="card diff pending-fade" aria-labelledby="diffLabel">
-        <h2 class="eyebrow" id="diffLabel">Sun vs. clock</h2>
-        <p class="diff__summary">
-          <strong class="diff__amount" id="diffAmount">—</strong>
-          <span id="diffDirection"></span>
-        </p>
-
-        <!-- A picture of the zone: −30 min at its west edge, 0 on the
-             central meridian, +30 min at its east edge. -->
-        <div class="strip" id="strip" aria-hidden="true">
-          <div class="strip__track">
-            <span class="strip__fill"></span>
-            <span class="strip__meridian"></span>
-            <span class="strip__marker"></span>
-          </div>
-          <div class="strip__scale">
-            <span><b>−30 min</b><span id="stripWest">—</span></span>
-            <span><b>0</b><span id="stripCenter">—</span></span>
-            <span><b>+30 min</b><span id="stripEast">—</span></span>
-          </div>
-        </div>
-
-        <p class="diff__detail" id="diffDetail"></p>
-      </section>
-
-      <!-- ── Map ─────────────────────────────────────────────────────── -->
-      <section class="map-panel" id="mapPanel" aria-label="Map">
-        <div
-          id="map"
-          class="map"
-          role="application"
-          aria-label="Map. Click anywhere to see the solar time there."
-        ></div>
-
-        <div class="map-panel__bar">
+        <nav class="top__actions" aria-label="Choose a place">
+          <a class="pill" href="#places">Another place</a>
           <button
             type="button"
-            class="chip chip--locate"
+            class="pill"
             id="locateBtn"
             aria-pressed="false"
           >
-            <svg class="icon" aria-hidden="true">
-              <use href="#icon-locate" />
-            </svg>
             My location
           </button>
-          <div
-            class="chips"
-            id="presets"
-            role="group"
-            aria-label="Jump to"
-          ></div>
+        </nav>
+      </header>
+
+      <div class="now">
+        <div class="readout">
+          <h2 class="place__name" id="placeName">Royal Observatory</h2>
+          <p class="place__meta">
+            <span class="status" id="status" data-state="idle">
+              <span class="status__dot" aria-hidden="true"></span>
+              <span id="statusText">Starting at Greenwich</span>
+            </span>
+            <span id="skyState"></span>
+          </p>
+
+          <p class="notice" id="notice" role="status" hidden>
+            <span id="noticeText"></span>
+            <button type="button" class="link-button" id="retryBtn">
+              Try again
+            </button>
+          </p>
+
+          <h3 class="readout__label" id="solarLabel">Sun time here</h3>
+          <p class="clock pending-fade">
+            <output id="solarTime" aria-labelledby="solarLabel" aria-live="off"
+              ><span id="solarHm">--:--</span
+              ><span class="clock__seconds" id="solarSec">:--</span></output
+            >
+          </p>
+          <p class="versus pending-fade">
+            <span id="zoneName">UTC+0</span> clocks say
+            <span class="num" id="zoneTime">--:--:--</span>
+          </p>
+          <p class="verdict pending-fade">
+            The sun is <strong id="diffAmount">—</strong>
+            <span id="diffDirection"></span>.
+          </p>
+          <p class="explain">
+            A time zone gives everyone in it the same noon. The sun is only
+            highest over one line of longitude at a time, and it runs a little
+            early or late with the seasons.
+          </p>
         </div>
 
-        <p class="map-panel__hint" id="mapHint">Pick any spot on the map</p>
-        <p class="map-panel__offline">
-          The map couldn’t load. Use the city buttons above, or enter
-          coordinates below.
-        </p>
-      </section>
+        <figure class="analemma pending-fade">
+          <svg id="analemma" viewBox="0 0 400 400" role="img"></svg>
+          <figcaption>
+            The sun at clock noon, all year round. The farther from the middle
+            line, the more wrong the clock.
+          </figcaption>
+        </figure>
+      </div>
 
-      <!-- ── Details ─────────────────────────────────────────────────── -->
-      <section class="details" aria-labelledby="detailsLabel">
-        <h2 class="eyebrow" id="detailsLabel">Details</h2>
-        <dl class="rows">
-          <div class="row">
-            <dt>Time zone</dt>
-            <dd id="zoneFull">—</dd>
+      <figure class="day pending-fade">
+        <svg id="dayArc" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <figcaption id="daylight"></figcaption>
+      </figure>
+    </section>
+
+    <main class="ground">
+      <section class="places" id="places" aria-labelledby="placesLabel">
+        <h2 id="placesLabel">Another place</h2>
+        <p class="lede">
+          Click the map, drag the pin or pick a city, and the sky above changes
+          to match.
+        </p>
+        <div class="map-panel" id="mapPanel">
+          <div
+            id="map"
+            class="map"
+            role="application"
+            aria-label="Map. Click anywhere to see the solar time there."
+          ></div>
+          <div class="map-panel__bar">
+            <div
+              class="chips"
+              id="presets"
+              role="group"
+              aria-label="Jump to"
+            ></div>
           </div>
-          <div class="row">
-            <dt>Solar noon</dt>
-            <dd><span id="solarNoon" class="num">—</span> zone time</dd>
-          </div>
-          <div class="row">
-            <dt>Offset from UTC</dt>
-            <dd id="solarOffset" class="num">—</dd>
-          </div>
-          <div class="row">
-            <dt>Coordinates</dt>
-            <dd id="coordinates" class="num">—</dd>
-          </div>
-        </dl>
+          <p class="map-panel__hint" id="mapHint">Pick any spot on the map</p>
+          <p class="map-panel__offline">
+            The map couldn’t load. Use the city buttons above, or enter
+            coordinates below.
+          </p>
+        </div>
 
         <details class="disclosure">
           <summary>Enter coordinates</summary>
@@ -234,9 +176,59 @@
         </details>
       </section>
 
-      <!-- ── Explainer ───────────────────────────────────────────────── -->
+      <section class="facts" aria-labelledby="factsLabel">
+        <h2 id="factsLabel">The numbers</h2>
+        <p class="lede pending-fade" id="diffDetail"></p>
+
+        <!-- A picture of the zone: −30 min at its west edge, 0 on the
+             central meridian, +30 min at its east edge. -->
+        <div class="strip pending-fade" id="strip" aria-hidden="true">
+          <div class="strip__track">
+            <span class="strip__fill"></span>
+            <span class="strip__meridian"></span>
+            <span class="strip__marker"></span>
+          </div>
+          <div class="strip__scale">
+            <span><b>−30 min</b><span id="stripWest">—</span></span>
+            <span><b>0</b><span id="stripCenter">—</span></span>
+            <span><b>+30 min</b><span id="stripEast">—</span></span>
+          </div>
+        </div>
+
+        <dl class="rows pending-fade">
+          <div class="row">
+            <dt>Solar noon, zone clock</dt>
+            <dd id="solarNoon" class="num">—</dd>
+          </div>
+          <div class="row">
+            <dt>Mean solar time</dt>
+            <dd id="meanTime" class="num">--:--:--</dd>
+          </div>
+          <div class="row">
+            <dt>UTC</dt>
+            <dd id="utcTime" class="num">--:--:--</dd>
+          </div>
+          <div class="row">
+            <dt>Sun time, date</dt>
+            <dd id="solarDate">—</dd>
+          </div>
+          <div class="row">
+            <dt>Time zone</dt>
+            <dd id="zoneFull">—</dd>
+          </div>
+          <div class="row">
+            <dt>Offset from UTC</dt>
+            <dd id="solarOffset" class="num">—</dd>
+          </div>
+          <div class="row">
+            <dt>Coordinates</dt>
+            <dd id="coordinates" class="num">—</dd>
+          </div>
+        </dl>
+      </section>
+
       <section class="about" aria-labelledby="aboutLabel">
-        <h2 class="eyebrow" id="aboutLabel">How it works</h2>
+        <h2 id="aboutLabel">How it works</h2>
         <ol class="steps">
           <li>
             <strong>4 minutes per degree.</strong> The Earth turns 360° a day,
@@ -244,18 +236,18 @@
           </li>
           <li>
             <strong>Zones round it off.</strong> A time zone is 15° wide, and
-            every clock in it shows the time at its central meridian.
+            every clock in it shows the time at its central meridian. That is up
+            to 30 minutes out at the edges.
           </li>
           <li>
-            <strong>Up to 30 minutes out.</strong> The farther you are from that
-            line, the more your clock and the sun disagree — half an hour at the
-            zone’s edge.
+            <strong>The sun is not steady.</strong> The Earth’s tilt and
+            oval orbit make it run up to 14 minutes late in February and 16
+            early in November. Both together draw the figure of eight.
           </li>
         </ol>
         <p class="fineprint">
-          Uses idealised 15° zones. The large clock is apparent (sundial) solar
-          time: mean solar time plus the equation of time, accurate to a few
-          seconds. Real zone borders and daylight saving aren’t modelled.
+          Uses idealised 15° zones: real zone borders and daylight saving aren’t
+          modelled. The sun’s position follows NOAA’s solar calculator.
         </p>
       </section>
 

@@ -37,7 +37,7 @@ export const formatOffset = (minutes, { seconds = false } = {}) => {
   const total = Math.round((Math.abs(minutes) * 60) / unit) * unit;
   const parts = [Math.floor(total / 3600), Math.floor(total / 60) % 60];
   if (seconds) parts.push(total % 60);
-  return `${minutes < 0 ? '-' : '+'}${parts.map(pad).join(':')}`;
+  return `${minutes < 0 && total > 0 ? '-' : '+'}${parts.map(pad).join(':')}`;
 };
 
 export const formatDistance = km =>
