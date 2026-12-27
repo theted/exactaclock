@@ -27,6 +27,8 @@ const STATUS_LABELS = {
 
 /* ── Pure helpers (tested) ──────────────────────────────────────────── */
 
+const isZero = minutes => Math.round(Math.abs(minutes) * 60) === 0;
+
 // Where the marker sits on the zone strip, and the filled span between it and
 // the central meridian, as percentages of the strip's width.
 export const stripGeometry = ratio => {
@@ -38,29 +40,35 @@ export const stripGeometry = ratio => {
   };
 };
 
-// The sun-versus-clock story, in words.
+// The sun-versus-clock story, in words. The difference is the one between the
+// big clock (apparent time) and the zone clock: where you stand in the zone plus
+// the equation of time.
 export const describeDifference = ({
   adjustmentMinutes,
+  equationOfTimeMinutes = 0,
   timezone,
   closestTimezones: [{ distanceKm }]
 }) => {
   const zone = timezone.name;
   const meridian = `${formatLongitude(timezone.center)} meridian`;
-  const agree = `where the sun and ${zone} clocks agree exactly.`;
+  const total = adjustmentMinutes + equationOfTimeMinutes;
 
-  if (Math.round(Math.abs(adjustmentMinutes) * 60) === 0) {
-    return {
-      amount: 'In step',
-      direction: `with ${zone} clocks`,
-      detail: `You’re right on the ${meridian}, ${agree}`
-    };
+  const place = isZero(adjustmentMinutes)
+    ? `You’re right on the ${meridian}, so where you stand adds nothing.`
+    : `You’re ${formatDistance(distanceKm)} ${adjustmentMinutes > 0 ? 'east' : 'west'} of the ${meridian}, which puts the sun ${formatDuration(adjustmentMinutes)} ${adjustmentMinutes > 0 ? 'ahead' : 'behind'}.`;
+  const season = isZero(equationOfTimeMinutes)
+    ? ''
+    : ` At this time of year the sun itself runs ${formatDuration(equationOfTimeMinutes)} ${equationOfTimeMinutes > 0 ? 'early' : 'late'}.`;
+  const detail = `${place}${season}`;
+
+  if (isZero(total)) {
+    return { amount: 'In step', direction: `with ${zone} clocks`, detail };
   }
 
-  const ahead = adjustmentMinutes > 0;
   return {
-    amount: formatDuration(adjustmentMinutes),
-    direction: `${ahead ? 'ahead of' : 'behind'} ${zone} clocks`,
-    detail: `You’re ${formatDistance(distanceKm)} ${ahead ? 'east' : 'west'} of the ${meridian}, ${agree}`
+    amount: formatDuration(total),
+    direction: `${total > 0 ? 'ahead of' : 'behind'} ${zone} clocks`,
+    detail
   };
 };
 

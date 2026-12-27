@@ -34,29 +34,52 @@ describe('stripGeometry', () => {
 describe('describeDifference', () => {
   test('east of the meridian the sun runs ahead', () => {
     const result = getExactTime({ lat: 59.3293, lng: 18.0686 });
-    expect(describeDifference(result)).toEqual({
-      amount: '12 min 16 s',
-      direction: 'ahead of UTC+1 clocks',
-      detail:
-        'You’re 174 km east of the 15° E meridian, where the sun and UTC+1 clocks agree exactly.'
-    });
+    // Longitude alone: the time of year has its own test below.
+    expect(describeDifference({ ...result, equationOfTimeMinutes: 0 })).toEqual(
+      {
+        amount: '12 min 16 s',
+        direction: 'ahead of UTC+1 clocks',
+        detail:
+          'You’re 174 km east of the 15° E meridian, which puts the sun 12 min 16 s ahead.'
+      }
+    );
   });
 
   test('west of the meridian the sun runs behind', () => {
-    const { amount, direction, detail } = describeDifference(
-      getExactTime({ lat: 0, lng: -3.75 })
-    );
+    const { amount, direction, detail } = describeDifference({
+      ...getExactTime({ lat: 0, lng: -3.75 }),
+      equationOfTimeMinutes: 0
+    });
     expect(amount).toBe('15 min');
     expect(direction).toBe('behind UTC+0 clocks');
     expect(detail).toMatch(/west of the 0° meridian/);
   });
 
   test('on the meridian the two agree', () => {
-    expect(describeDifference(getExactTime({ lat: 35, lng: 135 }))).toEqual({
-      amount: 'In step',
-      direction: 'with UTC+9 clocks',
-      detail:
-        'You’re right on the 135° E meridian, where the sun and UTC+9 clocks agree exactly.'
+    const result = getExactTime({ lat: 35, lng: 135 });
+    expect(describeDifference({ ...result, equationOfTimeMinutes: 0 })).toEqual(
+      {
+        amount: 'In step',
+        direction: 'with UTC+9 clocks',
+        detail:
+          'You’re right on the 135° E meridian, so where you stand adds nothing.'
+      }
+    );
+  });
+});
+
+describe('describeDifference and the big clock', () => {
+  // Stockholm in February: 12 min east of its meridian, but the sun is 14 min
+  // late, so the apparent time on screen is behind the zone clock.
+  test('agrees with the apparent time about which way the sun is out', () => {
+    const result = getExactTime(
+      { lat: 59.3293, lng: 18.0686 },
+      new Date('2025-02-11T11:00:00Z')
+    );
+    expect(result.apparentTime < result.standardTime).toBe(true);
+    expect(describeDifference(result)).toMatchObject({
+      amount: '1 min 57 s',
+      direction: 'behind UTC+1 clocks'
     });
   });
 });
