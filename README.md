@@ -72,8 +72,8 @@ The app is plain ES modules with no build step, but it **must be served over HTT
 (`file://` blocks module imports, and GPS needs a secure context).
 
 ```bash
-npm install
-npm start          # http://localhost:3003, opens your browser
+npm ci
+npm start          # http://127.0.0.1:3003, opens your browser
 ```
 
 Or with Docker:
@@ -82,7 +82,11 @@ Or with Docker:
 docker compose up  # http://localhost:3003
 ```
 
-GPS requires HTTPS on anything other than `localhost`. For local HTTPS:
+Both serve your working copy to this machine only, not to the network. `docker build .` on its
+own makes an image with just the published files, served by an unprivileged nginx on port 8080.
+
+GPS requires HTTPS on anything other than `localhost`. To try it on a phone, serve over HTTPS;
+this one does listen on your network, so stop it when you are done:
 
 ```bash
 brew install mkcert && mkcert -install && mkcert localhost
