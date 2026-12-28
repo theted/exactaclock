@@ -78,7 +78,7 @@ export const monthNameX = (x, isEast) => {
   const side = isEast ? 1 : -1;
   const toLine = (analemmaX(0) - x) * side;
   const gap = [9, 6, toLine + 6].find(
-    start => toLine <= 0 || start > toLine || start + NAME_WIDTH < toLine
+    start => toLine <= 0 || start > toLine + 4 || start + NAME_WIDTH < toLine
   );
   return gap > FARTHEST_NAME ? null : x + side * gap;
 };
