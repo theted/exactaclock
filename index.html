@@ -114,7 +114,9 @@
           <p class="explain" id="deviceClock" hidden></p>
           <p class="verdict pending-fade">
             The sun is <strong id="diffAmount">—</strong>
-            <span id="diffDirection"></span>.
+            <span id="diffDirection"
+              ><span class="hold">some minutes off UTC+0 clocks.</span></span
+            >
           </p>
           <p class="explain">
             A time zone gives everyone in it the same noon. The sun is only
@@ -141,7 +143,13 @@
 
       <figure class="day pending-fade">
         <svg id="dayArc" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <figcaption id="daylight"></figcaption>
+        <figcaption id="daylight">
+          <span class="hold"
+            >Sunrise and sunset on the zone clock, the hours of daylight, and how
+            much longer or shorter the day is than the day before and than the
+            shortest day.</span
+          >
+        </figcaption>
       </figure>
     </section>
 
