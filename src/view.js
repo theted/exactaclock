@@ -19,7 +19,7 @@ import {
 } from './format.js';
 import { zoneNoon } from './noons.js';
 import { describeSky, getSky } from './sky.js';
-import { clockFaces } from './sum.js';
+import { clockFaces, sumTerms } from './sum.js';
 import { getSunAltitude } from './sun.js';
 
 export const $ = id => document.getElementById(id);
@@ -62,14 +62,17 @@ export const describeDifference = ({
 }) => {
   const zone = timezone.name;
   const meridian = `${formatLongitude(timezone.center)} meridian`;
-  const total = adjustmentMinutes + equationOfTimeMinutes;
+  // The same whole seconds as in the sum further down the page.
+  const terms = sumTerms({ adjustmentMinutes, equationOfTimeMinutes });
+  const total = terms.total / 60;
+  const early = terms.season / 60;
 
   const place = isZero(adjustmentMinutes)
     ? `You’re right on the ${meridian}, so where you stand adds nothing.`
     : `You’re ${formatDistance(distanceKm)} ${adjustmentMinutes > 0 ? 'east' : 'west'} of the ${meridian}, which puts the sun ${formatDuration(adjustmentMinutes)} ${adjustmentMinutes > 0 ? 'ahead' : 'behind'}.`;
-  const season = isZero(equationOfTimeMinutes)
+  const season = isZero(early)
     ? ''
-    : ` At this time of year the sun itself runs ${formatDuration(equationOfTimeMinutes)} ${equationOfTimeMinutes > 0 ? 'early' : 'late'}.`;
+    : ` At this time of year the sun itself runs ${formatDuration(early)} ${early > 0 ? 'early' : 'late'}.`;
   const detail = `${place}${season}`;
 
   if (isZero(total)) {

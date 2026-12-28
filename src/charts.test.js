@@ -31,9 +31,9 @@ describe('analemma', () => {
       for (const isEast of [true, false]) {
         const at = monthNameX(x, isEast);
         if (at === null) continue;
-        const [from, to] = isEast ? [at, at + 28] : [at - 28, at];
+        const [from, to] = isEast ? [at, at + 27] : [at - 27, at];
         expect(from > line || to < line).toBe(true);
-        expect(Math.abs(at - x)).toBeLessThanOrEqual(32);
+        expect(Math.abs(at - x)).toBeLessThanOrEqual(40);
       }
     }
   });

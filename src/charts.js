@@ -70,15 +70,16 @@ const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 const LABELLED_MONTHS = [0, 1, 3, 4, 6, 7, 9, 10];
 
 // Beside its dot, on the side away from the loop. A name that would lie across
-// the clock line moves over to the far side of it, or stays out if that is far.
-const NAME_WIDTH = 28;
-const NAME_GAP = 9;
-const FARTHEST_NAME = 32;
+// the clock line moves closer to its dot or over to the far side of the line, or
+// stays out if that is far.
+const NAME_WIDTH = 27;
+const FARTHEST_NAME = 40;
 export const monthNameX = (x, isEast) => {
   const side = isEast ? 1 : -1;
   const toLine = (analemmaX(0) - x) * side;
-  const crosses = toLine > 0 && toLine < NAME_GAP + NAME_WIDTH + 2;
-  const gap = crosses ? toLine + 6 : NAME_GAP;
+  const gap = [9, 6, toLine + 6].find(
+    start => toLine <= 0 || start > toLine || start + NAME_WIDTH < toLine
+  );
   return gap > FARTHEST_NAME ? null : x + side * gap;
 };
 

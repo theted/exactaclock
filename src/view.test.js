@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, test } from 'vitest';
 
 import { getExactTime } from './exactaclock.js';
+import { formatDuration } from './format.js';
+import { sumTerms } from './sum.js';
 import {
   describeDeviceClock,
   describeDifference,
@@ -48,6 +50,20 @@ describe('describeDifference', () => {
 });
 
 describe('describeDifference and the big clock', () => {
+  test('gives the same seconds as the sum further down', () => {
+    for (let hour = 0; hour < 24 * 30; hour += 7) {
+      const result = getExactTime(
+        { lat: 51.4779, lng: -0.0015 + hour / 90 },
+        new Date(Date.UTC(2026, 11, 28, hour))
+      );
+      const { season, total } = sumTerms(result);
+      const { amount, detail } = describeDifference(result);
+      if (total) expect(amount).toBe(formatDuration(total / 60));
+      if (season)
+        expect(detail).toContain(`runs ${formatDuration(season / 60)} `);
+    }
+  });
+
   // Stockholm in February: 12 min east of its meridian, but the sun is 14 min
   // late, so the apparent time on screen is behind the zone clock.
   test('agrees with the apparent time about which way the sun is out', () => {
