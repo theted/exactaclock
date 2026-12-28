@@ -252,8 +252,7 @@ export const createPlacesView = onSelect => {
     });
   };
 
-  const drawRuler = (day, coordinates, chosen) => {
-    const width = ruler.clientWidth;
+  const drawRuler = (day, coordinates, chosen, width) => {
     if (!width) return;
     const pin = chosen ?? { ...coordinates, label: 'Your pin' };
     const places = chosen ? PRESET_LOCATIONS : [...PRESET_LOCATIONS, pin];
@@ -298,10 +297,10 @@ export const createPlacesView = onSelect => {
 
   // `now` marks where on the ruler the sun stands at this very moment: it is
   // highest wherever solar noon is this time.
-  return ({ day, coordinates, now }) => {
+  return ({ day, coordinates, now, width }) => {
     const chosen = findPlace(coordinates);
     updateList(day, chosen);
-    drawRuler(day, coordinates, chosen);
+    drawRuler(day, coordinates, chosen, width);
     if (!layout) return;
     const at = layout.fraction(now);
     sun.hidden = !(at >= 0 && at <= 1);

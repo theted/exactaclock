@@ -1,23 +1,41 @@
 import { describe, expect, test } from 'vitest';
 
 import { getExactTime } from './exactaclock.js';
-import { barGeometry, formatTerm, sumTerms } from './sum.js';
+import { barGeometry, clockFaces, formatTerm, sumTerms } from './sum.js';
 
 describe('the sum', () => {
+  const stockholm = { lat: 59.3293, lng: 18.0686 };
+  const at = ms =>
+    getExactTime(stockholm, new Date(Date.parse('2026-02-11T11:00:00Z') + ms));
+
   test('adds up to the second, at any instant', () => {
     for (let ms = 0; ms < 3000; ms += 137) {
-      const result = getExactTime(
-        { lat: 59.3293, lng: 18.0686 },
-        new Date(Date.parse('2026-02-11T11:00:00Z') + ms)
-      );
+      const result = at(ms);
       const { place, season, total } = sumTerms(result);
-      const whole = date => Math.floor(date.getTime() / 1000);
+      const { zone, mean, sun } = clockFaces(result);
       expect(place).toBe(736);
       expect(place + season).toBe(total);
-      expect(whole(result.standardTime) + total).toBe(
-        whole(result.apparentTime)
-      );
+      expect(sun - zone).toBe(total * 1000);
+      expect(mean - zone).toBe(place * 1000);
+      // Never more than half a second from the unrounded sun time.
+      const shown = result.apparentTime - result.standardTime;
+      expect(Math.abs(total * 1000 - shown)).toBeLessThanOrEqual(501);
     }
+  });
+
+  test('keeps its terms still while the clock runs through a second', () => {
+    const seen = new Set();
+    for (let ms = 0; ms < 5000; ms += 50) {
+      seen.add(JSON.stringify(sumTerms(at(ms))));
+    }
+    expect(seen.size).toBe(1);
+  });
+
+  test('turns every clock on the same instant', () => {
+    const second = ms =>
+      Object.values(clockFaces(at(ms))).map(face => face.getTime());
+    expect(second(999)).toEqual(second(0));
+    expect(second(1000)).toEqual(second(0).map(time => time + 1000));
   });
 
   test('writes each term with its sign', () => {

@@ -2,7 +2,7 @@
 
 import { daysInYear } from './date.js';
 import { formatClock, formatLongitude } from './format.js';
-import { barGeometry, formatTerm, sumTerms } from './sum.js';
+import { barGeometry, clockFaces, formatTerm, sumTerms } from './sum.js';
 import { getEquationOfTimeParts } from './sun.js';
 
 const $ = id => document.getElementById(id);
@@ -25,12 +25,13 @@ const setBar = (id, from, to) => {
 
 export const renderSum = result => {
   const { place, season, total } = sumTerms(result);
-  const { timezone, coordinates, standardTime, apparentTime } = result;
-  setText('sumZone', formatClock(standardTime));
+  const { timezone, coordinates } = result;
+  const { zone, sun } = clockFaces(result);
+  setText('sumZone', formatClock(zone));
   setText('sumZoneName', `Clocks in ${timezone.name}`);
   setText('sumPlace', formatTerm(place));
   setText('sumSeason', formatTerm(season));
-  setText('sumSun', formatClock(apparentTime));
+  setText('sumSun', formatClock(sun));
 
   const degrees = coordinates.lng - timezone.center;
   const side = degrees > 0 ? 'east' : 'west';

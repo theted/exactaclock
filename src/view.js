@@ -17,15 +17,21 @@ import {
 } from './format.js';
 import { zoneNoon } from './noons.js';
 import { describeSky, getSky } from './sky.js';
+import { clockFaces } from './sum.js';
 import { getSunAltitude } from './sun.js';
 
 export const $ = id => document.getElementById(id);
+
+export const sizeOf = element => ({
+  width: element.clientWidth,
+  height: element.clientHeight
+});
 
 // 12:00 UTC on the calendar day the zone clock shows.
 export const shownDay = standardTime =>
   new Date(standardTime).setUTCHours(12, 0, 0, 0);
 
-// Writes only when the text actually changes, so the 4 Hz tick is cheap.
+// Writes only when the text actually changes, so a tick is cheap.
 const setText = (id, text) => {
   const element = $(id);
   if (element.textContent !== text) element.textContent = text;
@@ -134,15 +140,15 @@ const renderSun = result => {
 
 // Everything that moves with the clock.
 export const renderClock = result => {
-  const { now, exactTime, apparentTime, standardTime } = result;
+  const { zone, mean, sun } = clockFaces(result);
   renderSun(result);
-  const solar = formatClock(apparentTime);
+  const solar = formatClock(sun);
   setText('solarHm', solar.slice(0, 5));
   setText('solarSec', solar.slice(5));
-  setText('solarDate', formatDate(apparentTime));
-  setText('meanTime', formatClock(exactTime));
-  setText('zoneTime', formatClock(standardTime));
-  setText('utcTime', formatClock(now));
+  setText('solarDate', formatDate(sun));
+  setText('meanTime', formatClock(mean));
+  setText('zoneTime', formatClock(zone));
+  setText('utcTime', formatClock(result.now));
   const title = `${solar.slice(0, 5)} apparent solar time · Exactaclock`;
   if (document.title !== title) document.title = title;
 };
@@ -199,7 +205,7 @@ const changed = (() => {
 
 export const renderSky = (
   { now, standardTime, coordinates },
-  { preferDark = false } = {}
+  { preferDark = false, arcSize = sizeOf($('dayArc')) } = {}
 ) => {
   const altitude = getSunAltitude(now, coordinates);
   const place = `${coordinates.lat.toFixed(3)},${coordinates.lng.toFixed(3)}`;
@@ -222,12 +228,11 @@ export const renderSky = (
     drawAnalemma($('analemma'), day, coordinates);
   }
 
-  const svg = $('dayArc');
-  const size = { width: svg.clientWidth, height: svg.clientHeight };
+  const { width, height } = arcSize;
   const minute = Math.floor(now.getTime() / MINUTE_MS);
-  if (changed('arc', day, place, minute, size.width, size.height)) {
+  if (changed('arc', day, place, minute, width, height)) {
     const arc = dayArc(day, coordinates);
-    drawDayArc(svg, arc, now, size);
+    drawDayArc($('dayArc'), arc, now, arcSize);
     setText('daylight', describeDaylight(arc));
   }
 };

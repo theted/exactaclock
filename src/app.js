@@ -5,6 +5,7 @@ import { createLocator, hasLocationPermission } from './geolocation.js';
 import { createDrawings, renderSum } from './ground-view.js';
 import { createMap } from './map.js';
 import { createPlacesView } from './places-view.js';
+import { sumTerms } from './sum.js';
 import { createTicker } from './ticker.js';
 import {
   $,
@@ -16,10 +17,10 @@ import {
   renderPosition,
   renderSky,
   renderStatus,
-  shownDay
+  shownDay,
+  sizeOf
 } from './view.js';
 
-const TICK_MS = 250;
 // Movement smaller than this is GPS jitter, not travel (~110 m).
 const MOVEMENT_THRESHOLD_DEGREES = 0.001;
 
@@ -41,18 +42,23 @@ const darkScheme = window.matchMedia('(prefers-color-scheme: dark)');
 
 // Everything that moves with time: the clock, the sky and the drawings.
 const tick = () => {
+  // Sizes first: reading them after a write would make the browser lay the
+  // page out twice.
+  const arcSize = sizeOf($('dayArc'));
+  const rulerWidth = sizeOf($('ruler')).width;
   const result = exactTime();
   renderClock(result);
   renderDate(result.standardTime, { isToday: dayShift === 0 });
   // Only where the visitor is standing does their own clock mean anything.
   renderDeviceClock(result, { isHere: state.source === 'live' });
-  renderSky(result, { preferDark: darkScheme.matches });
+  renderSky(result, { preferDark: darkScheme.matches, arcSize });
   const day = shownDay(result.standardTime);
   renderSum(result);
   renderPlaces({
     day,
     coordinates: result.coordinates,
-    now: result.standardTime
+    now: result.standardTime,
+    width: rulerWidth
   });
   renderDrawings({ result, day });
 };
@@ -148,7 +154,10 @@ const init = async () => {
   $('todayBtn').addEventListener('click', backToToday);
 
   setLocation(state.location);
-  createTicker(tick, { intervalMs: TICK_MS }).start();
+  // The title shows sun time, so that is the minute a background tab waits for.
+  createTicker(tick, {
+    titleOffsetMs: () => sumTerms(exactTime()).total * 1000
+  }).start();
   window.addEventListener('resize', tick);
   // Labels change width once Jost has arrived.
   document.fonts?.ready.then(tick);
