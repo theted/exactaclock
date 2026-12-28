@@ -5,6 +5,7 @@ import {
   drawDayArc
 } from './charts.js';
 import { dayOfYear, daysInYear } from './date.js';
+import { describeDayLength } from './daylight.js';
 import {
   formatClock,
   formatCoordinates,
@@ -233,7 +234,12 @@ export const renderSky = (
   if (changed('arc', day, place, minute, width, height)) {
     const arc = dayArc(day, coordinates);
     drawDayArc($('dayArc'), arc, now, arcSize);
-    setText('daylight', describeDaylight(arc));
+    if (changed('daylight', day, place)) {
+      setText(
+        'daylight',
+        `${describeDaylight(arc)} ${describeDayLength(day, coordinates)}`
+      );
+    }
   }
 };
 
