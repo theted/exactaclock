@@ -181,6 +181,12 @@ a {
   white-space: nowrap;
 }
 
+/* Stands in for words the script is about to write, and takes up their room, so
+   that nothing moves when they come. */
+.hold {
+  visibility: hidden;
+}
+
 /* Readouts stay faint until they describe a real location. */
 .pending-fade {
   transition: opacity 0.4s var(--ease);

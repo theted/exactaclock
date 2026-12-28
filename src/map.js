@@ -28,12 +28,10 @@ const meridian = (lng, className) =>
  * @param {{center: {lat: number, lng: number}, onPick: Function}} options
  *   `onPick` receives coordinates whenever the user clicks the map or drops
  *   the pin somewhere new.
- * @returns {{setLocation: Function, setLive: Function} | null} null when the
- *   map library failed to load.
+ * @returns {{setLocation: Function, setLive: Function}}
+ *   Needs Leaflet (leaflet.js) to be there.
  */
 export const createMap = (element, { center, onPick, places = [] }) => {
-  if (!window.L) return null;
-
   const map = L.map(element, { worldCopyJump: true, zoomControl: false });
   map.setView(toLatLng(center), element.clientWidth < 600 ? 4 : 5);
   map.attributionControl.setPrefix(false);

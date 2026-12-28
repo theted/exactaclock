@@ -11,7 +11,7 @@ export default [
       sourceType: 'module',
       globals: {
         ...globals.browser,
-        L: 'readonly' // Leaflet, loaded from a CDN <script> tag
+        L: 'readonly' // Leaflet, loaded from its CDN by src/leaflet.js
       }
     },
     rules: {

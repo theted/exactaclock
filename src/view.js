@@ -135,7 +135,7 @@ export const parseCoordinates = (latText, lngText) => {
 const renderSun = result => {
   const { amount, direction, detail } = describeDifference(result);
   setText('diffAmount', amount === 'In step' ? 'in step' : amount);
-  setText('diffDirection', direction);
+  setText('diffDirection', `${direction}.`);
   setText('diffDetail', detail);
   setText(
     'solarNoon',
