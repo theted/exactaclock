@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="src/styles/components.css" />
     <link rel="stylesheet" href="src/styles/sky.css" />
     <link rel="stylesheet" href="src/styles/ground.css" />
+    <link rel="stylesheet" href="src/styles/sundial.css" />
     <link rel="stylesheet" href="src/styles/map.css" />
   </head>
   <body>
@@ -278,6 +279,53 @@
             <dd id="coordinates" class="num">—</dd>
           </div>
         </dl>
+      </section>
+
+      <section class="sundial" id="sundial" aria-labelledby="sundialLabel">
+        <h2 id="sundialLabel">A sundial for exactly here</h2>
+        <p class="lede pending-fade" id="dialLede">
+          Print it, fold it, put it in the sun.
+        </p>
+        <div class="sundial__body">
+          <svg
+            id="dial"
+            class="dial pending-fade"
+            viewBox="0 0 190 138"
+            role="img"
+          ></svg>
+          <div class="sundial__side">
+            <p class="story pending-fade" id="dialReading"></p>
+            <fieldset class="choice">
+              <legend>The numbers show</legend>
+              <label>
+                <input type="radio" name="dialClock" value="zone" checked />
+                <span id="dialZone">Zone clocks</span>
+              </label>
+              <label>
+                <input type="radio" name="dialClock" value="summer" />
+                <span id="dialSummer">Summer time</span>
+              </label>
+              <label>
+                <input type="radio" name="dialClock" value="sun" />
+                <span>The sun’s own time</span>
+              </label>
+            </fieldset>
+            <div class="print">
+              <div class="print__preview" aria-hidden="true">
+                <div class="sheet" id="dialSheet"></div>
+              </div>
+              <div>
+                <button type="button" class="button" id="printDial">
+                  Print the sundial
+                </button>
+                <p class="print__note">
+                  One sheet of A4: the plate, the fin that throws the shadow, to
+                  cut out and fold, and the minutes to add for each date.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section class="about" aria-labelledby="aboutLabel">

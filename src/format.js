@@ -31,6 +31,10 @@ export const formatLongitude = lng => {
   return `${value}° ${lng > 0 ? 'E' : 'W'}`;
 };
 
+// "55.6° N", for prose.
+export const formatLatitude = lat =>
+  `${Math.abs(lat).toFixed(1)}°${Math.abs(lat) < 0.05 ? '' : lat > 0 ? ' N' : ' S'}`;
+
 // "+01:12", or "+01:12:16" with seconds, rounded to the last unit shown.
 export const formatOffset = (minutes, { seconds = false } = {}) => {
   const unit = seconds ? 1 : 60;

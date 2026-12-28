@@ -6,6 +6,7 @@ import { createDrawings, renderSum } from './ground-view.js';
 import { createMap } from './map.js';
 import { createPlacesView } from './places-view.js';
 import { sumTerms } from './sum.js';
+import { createSundial } from './sundial-view.js';
 import { createTicker } from './ticker.js';
 import {
   $,
@@ -34,6 +35,7 @@ const hasMoved = ({ lat, lng }) =>
 let map = null;
 let renderPlaces = null;
 let renderDrawings = null;
+let renderSundial = null;
 // Whole days between today and the day on screen.
 let dayShift = 0;
 const exactTime = () =>
@@ -61,6 +63,7 @@ const tick = () => {
     width: rulerWidth
   });
   renderDrawings({ result, day });
+  renderSundial({ result, day });
 };
 
 const setStatus = (source, notice = '') => {
@@ -147,6 +150,7 @@ const init = async () => {
     pick({ lat, lng }, { recenter: true })
   );
   renderDrawings = createDrawings();
+  renderSundial = createSundial();
   $('locateBtn').addEventListener('click', locate);
   $('retryBtn').addEventListener('click', locate);
   $('coordsForm').addEventListener('submit', submitCoordinates);

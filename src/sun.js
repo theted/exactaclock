@@ -93,17 +93,25 @@ const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
 // it: 34' of refraction plus 16' of solar radius.
 const HORIZON_ALTITUDE = -0.833;
 
-// Height of the sun's centre above the horizon, in degrees.
-export const getSunAltitude = (date, { lat, lng }) => {
+// Where the sun's centre is in the sky, in degrees: altitude above the horizon,
+// and azimuth from north through east.
+export const getSunPosition = (date, { lat, lng }) => {
   const { equationOfTimeMinutes, declination } = getSolarCoordinates(date);
   const utcMinutes = (date.getTime() % MS_PER_DAY) / MS_PER_MINUTE;
   const hourAngle = (utcMinutes + equationOfTimeMinutes + 4 * lng) / 4 - 180;
-  return (
-    Math.asin(
-      sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle)
-    ) * DEG
-  );
+  const up =
+    sin(lat) * sin(declination) + cos(lat) * cos(declination) * cos(hourAngle);
+  const north =
+    cos(lat) * sin(declination) - sin(lat) * cos(declination) * cos(hourAngle);
+  const east = -cos(declination) * sin(hourAngle);
+  return {
+    altitude: Math.asin(Math.min(1, Math.max(-1, up))) * DEG,
+    azimuth: (Math.atan2(east, north) * DEG + 360) % 360
+  };
 };
+
+export const getSunAltitude = (date, coordinates) =>
+  getSunPosition(date, coordinates).altitude;
 
 // Degrees of hour angle between noon and sunrise. 0 means the sun stays down
 // all day, 180 that it never sets.

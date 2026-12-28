@@ -1,0 +1,307 @@
+/* ==========================================================================
+   The sundial: on screen in the page's own colours, on paper in black.
+   Lengths inside the drawings are millimetres.
+   ========================================================================== */
+
+.sundial__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem 2.5rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 60rem) {
+  .sundial__body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.dial {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.dial__plate {
+  fill: var(--surface);
+  stroke: var(--line-strong);
+  stroke-width: 0.3;
+}
+
+.dial__frame,
+.dial__hour,
+.dial__minute,
+.dial__arrow,
+.dial__foot,
+.dial__glue {
+  fill: none;
+  stroke: var(--dial-ink, var(--text));
+}
+
+.dial__frame {
+  stroke-width: 0.25;
+}
+
+.dial__hour {
+  stroke-width: 0.45;
+}
+
+.dial__minute {
+  stroke-width: 0.22;
+}
+
+/* Where the shadow falls when the sun is highest. */
+.dial__noon {
+  stroke: var(--dial-ink, var(--text));
+  stroke-width: 0.35;
+  stroke-dasharray: 0.1 1.6;
+  stroke-linecap: round;
+}
+
+.dial__arrow,
+.dial__foot {
+  stroke-width: 0.35;
+}
+
+.dial__foot {
+  fill: var(--dial-paper, var(--surface));
+}
+
+.dial__glue {
+  stroke-width: 0.25;
+  stroke-dasharray: 0.1 1;
+  stroke-linecap: round;
+}
+
+.dial__number,
+.dial__pole {
+  fill: var(--dial-ink, var(--text));
+  font-variant-numeric: tabular-nums;
+}
+
+.dial__pole {
+  font-size: 4.4px;
+}
+
+.dial__shadow {
+  fill: var(--text);
+  opacity: 0.2;
+}
+
+.dial__gnomon {
+  stroke: var(--text);
+  stroke-width: 1.6;
+}
+
+/* The edge that tells the time, and where it points when it falls short. */
+.dial__edge {
+  stroke: var(--sun);
+  stroke-width: 1;
+}
+
+.dial__edge--on {
+  stroke-width: 0.7;
+  stroke-dasharray: 1.4 1.4;
+}
+
+.dial__sun {
+  fill: var(--sun);
+  stroke: #7a4a00;
+  stroke-width: 0.5;
+}
+
+/* ── Beside the dial ────────────────────────────────────────────────── */
+
+.sundial .story {
+  margin-top: 0;
+}
+
+.choice {
+  display: grid;
+  gap: 0.25rem;
+  margin-top: 1.25rem;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  padding: 0 0 0.35rem;
+  color: var(--text-muted);
+}
+
+.choice label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding-block: 0.2rem;
+  cursor: pointer;
+}
+
+.choice input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--text);
+}
+
+.print {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: end;
+  margin-top: 1.75rem;
+}
+
+.print__note {
+  margin-top: 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
+/* The real sheet, seen from a distance. */
+.print__preview {
+  --scale: 0.17;
+  width: calc(210mm * var(--scale));
+  height: calc(297mm * var(--scale));
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line-strong);
+}
+
+.print__preview .sheet {
+  transform: scale(var(--scale));
+  transform-origin: 0 0;
+}
+
+/* ── The sheet ──────────────────────────────────────────────────────── */
+
+.sheet {
+  --dial-ink: #000;
+  --dial-paper: #fff;
+
+  position: relative;
+  width: 210mm;
+  height: 296mm;
+  overflow: hidden;
+  color: #000;
+  background: #fff;
+  color-scheme: light;
+}
+
+.sheet svg {
+  display: block;
+}
+
+.sheet text {
+  fill: #000;
+}
+
+.sheet__plate {
+  position: absolute;
+  top: 10mm;
+  left: 10mm;
+}
+
+.sheet__gnomon {
+  position: absolute;
+  top: 190mm;
+  left: 10mm;
+}
+
+.sheet__text {
+  position: absolute;
+  top: 192mm;
+  right: 10mm;
+  width: 88mm;
+  font-size: 3.7mm;
+  line-height: 1.35;
+}
+
+.sheet__text ol {
+  padding-left: 5mm;
+}
+
+.sheet__text li + li,
+.sheet__text p {
+  margin-top: 1.6mm;
+}
+
+.sheet__scale {
+  margin-top: 3.5mm;
+}
+
+.sheet__scale + p {
+  margin-top: 0.5mm;
+  font-size: 3mm;
+}
+
+.sheet__place {
+  font-weight: 500;
+}
+
+.sheet__label {
+  font-size: 3.8px;
+}
+
+.sheet__small {
+  font-size: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cut {
+  fill: none;
+  stroke: #000;
+  stroke-width: 0.25;
+}
+
+.fold {
+  fill: none;
+  stroke: #000;
+  stroke-width: 0.25;
+  stroke-dasharray: 2 1.4;
+}
+
+.curve {
+  fill: none;
+  stroke: #000;
+  stroke-width: 0.55;
+}
+
+.curve__level {
+  fill: none;
+  stroke: #000;
+  stroke-opacity: 0.3;
+  stroke-width: 0.12;
+}
+
+.curve__zero {
+  fill: none;
+  stroke: #000;
+  stroke-width: 0.25;
+}
+
+.curve__value {
+  font-size: 3.4px;
+  font-weight: 600;
+  stroke: #fff;
+  stroke-width: 0.8;
+  paint-order: stroke;
+}
+
+/* ── Printing ───────────────────────────────────────────────────────── */
+
+/* Only there while the button's print runs. */
+.print-page {
+  display: none;
+}
+
+@media print {
+  [data-printing='sundial'] > * {
+    display: none;
+  }
+
+  [data-printing='sundial'] > .print-page {
+    display: block;
+  }
+}
