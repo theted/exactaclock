@@ -69,6 +69,19 @@ const MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
 // The month labels that have room around the loop without colliding.
 const LABELLED_MONTHS = [0, 1, 3, 4, 6, 7, 9, 10];
 
+// Beside its dot, on the side away from the loop. A name that would lie across
+// the clock line moves over to the far side of it, or stays out if that is far.
+const NAME_WIDTH = 28;
+const NAME_GAP = 9;
+const FARTHEST_NAME = 32;
+export const monthNameX = (x, isEast) => {
+  const side = isEast ? 1 : -1;
+  const toLine = (analemmaX(0) - x) * side;
+  const crosses = toLine > 0 && toLine < NAME_GAP + NAME_WIDTH + 2;
+  const gap = crosses ? toLine + 6 : NAME_GAP;
+  return gap > FARTHEST_NAME ? null : x + side * gap;
+};
+
 const monthMarks = (year, points, sun) => {
   const centreX = points.reduce((sum, p) => sum + p.x, 0) / points.length;
   return MONTHS.map((name, month) => {
@@ -78,7 +91,9 @@ const monthMarks = (year, points, sun) => {
     const crowded = Math.hypot(x - sun.x, y - sun.y) < 40;
     if (!LABELLED_MONTHS.includes(month) || crowded) return dot;
     const east = x >= centreX;
-    return `${dot}<text class="analemma__label" x="${(x + (east ? 9 : -9)).toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${east ? 'start' : 'end'}">${name}</text>`;
+    const nameX = monthNameX(x, east);
+    if (nameX === null) return dot;
+    return `${dot}<text class="analemma__label" x="${nameX.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="${east ? 'start' : 'end'}">${name}</text>`;
   }).join('');
 };
 

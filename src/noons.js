@@ -60,9 +60,14 @@ export const describeGap = (noon, other) => {
   return `${Math.abs(minutes)} min ${minutes < 0 ? 'earlier' : 'later'}`;
 };
 
+// You are in a town but on an island, even one that isn't there.
+const inPlace = name => `${name === 'Null Island' ? 'on' : 'in'} ${name}`;
+
 // The chosen place against the two ends of its zone's places.
 export const describeNoon = (name, noon, places) => {
-  const where = name ? `In ${name}` : 'At your pin';
+  const where = name
+    ? inPlace(name).replace(/^./, letter => letter.toUpperCase())
+    : 'At your pin';
   const first = `${where} the sun is highest at ${formatNoon(noon)}.`;
   const others = [places[0], places.at(-1)].filter(
     (place, i, ends) =>
@@ -70,7 +75,7 @@ export const describeNoon = (name, noon, places) => {
   );
   if (others.length === 0) return first;
   const gaps = others.map(
-    place => `in ${place.label} ${describeGap(noon, place.noon)}`
+    place => `${inPlace(place.label)} ${describeGap(noon, place.noon)}`
   );
   return `${first} On the same clock it gets there ${gaps.join(' and ')}.`;
 };

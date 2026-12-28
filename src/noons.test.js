@@ -56,6 +56,18 @@ describe('noons', () => {
   });
 });
 
+test('puts you on an island, but in a town', () => {
+  const { places } = zoneRuler(day, place('London'), PRESET_LOCATIONS);
+  const london = places.find(({ label }) => label === 'London');
+  expect(describeNoon('London', london.noon, places)).toMatch(
+    /^In London .* on Null Island 1 min earlier and in Dublin 2\d min later\.$/
+  );
+  const island = places.find(({ label }) => label === 'Null Island');
+  expect(describeNoon('Null Island', island.noon, places)).toMatch(
+    /^On Null Island the sun is highest/
+  );
+});
+
 describe('label layout', () => {
   test('spreads labels apart and keeps their order', () => {
     const spread = spreadLabels([0, 1, 2, 200, 201, 398, 399, 400], 20, 400);

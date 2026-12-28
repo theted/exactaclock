@@ -27,7 +27,7 @@ const read = (iso, place, choice, seen = {}) => {
 describe('the dial in words', () => {
   test('says where a dial made here is right', () => {
     expect(describeDial(getExactTime(malmo))).toBe(
-      'Print it, fold it, put it in the sun. Its hour lines are spaced for 55.6° N and are turned 8 minutes for your longitude, so it is right to the minute for 16\u00a0km to the east and west.'
+      'Print it, fold it, put it in the sun. Its hour lines are spaced for 55.6° N and are turned 8 minutes for your longitude. That makes it right to the minute for 16 km to the east and west.'
     );
     // A minute of sun is a quarter of a degree: 27.8 km on the equator.
     expect(goodForKm(0)).toBeCloseTo(27.8, 1);

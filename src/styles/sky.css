@@ -89,7 +89,7 @@
   align-items: center;
   gap: 1.5rem;
   width: 100%;
-  max-width: 76rem;
+  max-width: var(--page);
   margin-inline: auto;
   padding: 1.5rem clamp(1rem, 4vw, 3rem) 0.5rem;
 }
@@ -151,7 +151,7 @@
 }
 
 .clock {
-  font-size: clamp(4.5rem, min(27vw, 19vh), 10.5rem);
+  font-size: clamp(4.5rem, min(27vw, 19vh), var(--clock));
   font-weight: 200;
   line-height: 1;
   font-variant-numeric: tabular-nums;
@@ -272,6 +272,7 @@
   padding: 0 1rem 0.5rem;
   color: var(--text-muted);
   text-align: center;
+  text-wrap: balance;
   background: var(--bg);
 }
 
@@ -382,6 +383,38 @@
 .when input {
   flex: 1 1 10rem;
   max-width: 16rem;
-  accent-color: var(--sun);
+  height: 2rem;
+  margin: 0;
+  appearance: none;
+  background: none;
   cursor: pointer;
+}
+
+/* A thin line and a sun on it, like the axis of the drawing above. */
+.when input::-webkit-slider-runnable-track {
+  height: 2px;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.when input::-moz-range-track {
+  height: 2px;
+  background: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.when input::-webkit-slider-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: calc(1px - 0.625rem);
+  appearance: none;
+  background: var(--sun);
+  border: 1.5px solid #7a4a00;
+  border-radius: 50%;
+}
+
+.when input::-moz-range-thumb {
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--sun);
+  border: 1.5px solid #7a4a00;
+  border-radius: 50%;
 }

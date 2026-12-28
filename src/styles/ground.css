@@ -206,21 +206,24 @@
   height: clamp(20rem, 55vh, 30rem);
 }
 
+/* Two columns that come out even: the short group goes under the first. */
 .cities {
-  columns: 2;
-  column-gap: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto auto 1fr;
+  gap: 1.25rem;
 }
 
 .cities__note {
-  column-span: all;
-  margin-bottom: 0.75rem;
+  grid-column: 1 / -1;
+  margin-bottom: -0.5rem;
   font-size: 0.9375rem;
   color: var(--text-muted);
 }
 
-.city-group {
-  break-inside: avoid;
-  margin-bottom: 1.25rem;
+.city-group:nth-of-type(2) {
+  grid-row: 2 / 4;
+  grid-column: 2;
 }
 
 .city-group h3 {

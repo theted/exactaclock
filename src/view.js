@@ -14,7 +14,8 @@ import {
   formatDuration,
   formatLongitude,
   formatOffset,
-  formatPlace
+  formatPlace,
+  keepUnits
 } from './format.js';
 import { zoneNoon } from './noons.js';
 import { describeSky, getSky } from './sky.js';
@@ -237,7 +238,9 @@ export const renderSky = (
     if (changed('daylight', day, place)) {
       setText(
         'daylight',
-        `${describeDaylight(arc)} ${describeDayLength(day, coordinates)}`
+        keepUnits(
+          `${describeDaylight(arc)} ${describeDayLength(day, coordinates)}`
+        )
       );
     }
   }

@@ -65,6 +65,10 @@ export const formatDuration = minutes => {
     .join(' ');
 };
 
+// Keeps a number and its unit on one line: "7 h 5 min" with fixed spaces.
+export const keepUnits = text =>
+  text.replace(/(\d) (h|min|s|km)\b/g, '$1\u00a0$2');
+
 // "12 min 30 s ahead" style summaries.
 export const formatAdjustment = adjustmentMinutes => {
   if (Math.round(Math.abs(adjustmentMinutes) * 60) === 0) {

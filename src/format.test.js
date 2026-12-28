@@ -6,9 +6,11 @@ import {
   formatCoordinates,
   formatDistance,
   formatDuration,
+  formatLatitude,
   formatLongitude,
   formatOffset,
-  formatPlace
+  formatPlace,
+  keepUnits
 } from './format.js';
 
 describe('clock and coordinates', () => {
@@ -73,6 +75,22 @@ describe('places', () => {
     expect(formatPlace({ ...city, distanceKm: 4 })).toBe('Oslo, Norway');
     expect(formatPlace({ ...city, distanceKm: 120 })).toBe(
       '120 km from Oslo, Norway'
+    );
+  });
+});
+
+describe('prose', () => {
+  test('writes a latitude to a tenth of a degree', () => {
+    expect([55.605, -33.9, 0].map(formatLatitude)).toEqual([
+      '55.6° N',
+      '33.9° S',
+      '0.0°'
+    ]);
+  });
+
+  test('keeps numbers with their units, and nothing else', () => {
+    expect(keepUnits('7 h 5 min, 16 km from 3 hills in 2 minutes')).toBe(
+      '7\u00a0h 5\u00a0min, 16\u00a0km from 3 hills in 2 minutes'
     );
   });
 });

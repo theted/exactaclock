@@ -7,6 +7,10 @@
 
   --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif;
 
+  /* The widest the page gets, and how large the big clock may be in it. */
+  --page: 76rem;
+  --clock: 10.5rem;
+
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-pill: 999px;
@@ -37,6 +41,13 @@
   --ink: #f4f3ff;
   --ink-soft: #dcdcf4;
   --stars: 0;
+}
+
+@media (min-width: 110rem) {
+  :root {
+    --page: 88rem;
+    --clock: 13rem;
+  }
 }
 
 @media (prefers-color-scheme: dark) {

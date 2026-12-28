@@ -7,7 +7,8 @@ import {
   formatClock,
   formatDuration,
   formatLatitude,
-  formatPlace
+  formatPlace,
+  keepUnits
 } from './format.js';
 import { getSunEvents, getSunPosition } from './sun.js';
 import { createDial, gnomonShadow } from './sundial.js';
@@ -47,8 +48,8 @@ export const describeDial = ({ coordinates, adjustmentMinutes }) => {
   const range =
     km < 1
       ? ''
-      : `, so it is right to the minute for ${km}\u00a0km to the east and west`;
-  return `Print it, fold it, put it in the sun. Its hour lines are spaced for ${formatLatitude(coordinates.lat)} and ${turned}${range}.`;
+      : ` That makes it right to the minute for ${km} km to the east and west.`;
+  return `Print it, fold it, put it in the sun. Its hour lines are spaced for ${formatLatitude(coordinates.lat)} and ${turned}.${range}`;
 };
 
 const roundToMinute = ms => Math.round(ms / MS_PER_MINUTE) * MS_PER_MINUTE;
@@ -110,7 +111,7 @@ export const createSundial = () => {
       const summer = zoneClock(timezone.offset * 60 + 60);
       $('dialZone').textContent = `${zone} clocks`;
       $('dialSummer').textContent = `${summer}, for summer time`;
-      $('dialLede').textContent = describeDial(result);
+      $('dialLede').textContent = keepUnits(describeDial(result));
       sheet.innerHTML = drawSheet(made.dial, {
         place: formatPlace(result.nearestCity),
         clock: {
@@ -143,7 +144,7 @@ export const createSundial = () => {
       isOnPlate: Boolean(mark),
       day
     });
-    $('dialReading').textContent = reading;
+    $('dialReading').textContent = keepUnits(reading);
     svg.setAttribute(
       'aria-label',
       `A sundial seen from above, with its gnomon and numbers for ${choices.find(input => input.checked).parentElement.textContent.trim()}. ${reading}`
@@ -154,6 +155,8 @@ export const createSundial = () => {
 
   // The sheet is printed from the top of the document, on its own.
   $('printDial').addEventListener('click', () => {
+    // Left over if this browser never said that the last print was done.
+    document.querySelector('.print-page')?.remove();
     const page = document.createElement('div');
     page.className = 'print-page';
     page.innerHTML = '<style>@page { size: A4 portrait; margin: 0; }</style>';

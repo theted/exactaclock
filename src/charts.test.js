@@ -7,7 +7,8 @@ import {
   analemmaY,
   analemmaYear,
   dayArc,
-  describeDaylight
+  describeDaylight,
+  monthNameX
 } from './charts.js';
 
 const stockholm = { lat: 59.3293, lng: 18.0686 };
@@ -22,6 +23,19 @@ describe('analemma', () => {
   test('has a point for every day, leap years included', () => {
     expect(analemmaYear(2024, stockholm)).toHaveLength(366);
     expect(analemmaYear(2025, stockholm)).toHaveLength(365);
+  });
+
+  test('never writes a month across the clock line', () => {
+    const line = analemmaX(0);
+    for (let x = 20; x <= 380; x += 1) {
+      for (const isEast of [true, false]) {
+        const at = monthNameX(x, isEast);
+        if (at === null) continue;
+        const [from, to] = isEast ? [at, at + 28] : [at - 28, at];
+        expect(from > line || to < line).toBe(true);
+        expect(Math.abs(at - x)).toBeLessThanOrEqual(32);
+      }
+    }
   });
 
   test('measures the same difference as the clock', () => {

@@ -3,7 +3,7 @@
 
 import { PLACE_GROUPS, PRESET_LOCATIONS } from './constants.js';
 import { calculateDistance } from './exactaclock.js';
-import { formatLongitude } from './format.js';
+import { formatLongitude, keepUnits } from './format.js';
 import {
   byNoon,
   describeNoon,
@@ -294,10 +294,11 @@ export const createPlacesView = onSelect => {
     const name = chosen?.label;
     const story = describeNoon(
       name,
-      zoneNoon(day, coordinates),
+      // The noon of the place that is named, as beside its name on the ruler.
+      zoneNoon(day, pin),
       zoned.places.filter(place => place.label !== 'Your pin')
     );
-    $('noonStory').textContent = story;
+    $('noonStory').textContent = keepUnits(story);
     $('zoneLede').textContent =
       `Every clock in ${zoned.zone.name} strikes twelve at once. The sun gets to the places in it one after another, from the east.`;
   };
