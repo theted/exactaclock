@@ -150,6 +150,7 @@ exactaclock/
     ├── app.js            # Controller: state and wiring
     ├── view.js           # DOM rendering and copy, above the horizon
     ├── map.js            # Leaflet map, zone overlay and pin
+    ├── leaflet.js        # Fetches Leaflet, once the page has settled
     ├── geolocation.js    # watchPosition wrapper that always reaches a verdict
     ├── constants.js      # Timezone bands, cities, presets
     ├── exactaclock.js    # Core solar-time maths (no DOM)

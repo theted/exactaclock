@@ -3,6 +3,7 @@ import { addDays, shiftToDay } from './date.js';
 import { getExactTime } from './exactaclock.js';
 import { createLocator, hasLocationPermission } from './geolocation.js';
 import { createDrawings, renderSum } from './ground-view.js';
+import { loadLeaflet } from './leaflet.js';
 import { createMap } from './map.js';
 import { createPlacesView } from './places-view.js';
 import { sumTerms } from './sum.js';
@@ -138,14 +139,36 @@ const backToToday = () => {
   $('daySlider').focus();
 };
 
-const init = async () => {
-  map = createMap($('map'), {
-    center: state.location,
-    onPick: pick,
-    places: PRESET_LOCATIONS
-  });
-  if (!map) $('mapPanel').dataset.offline = '';
+const showMap = async () => {
+  try {
+    await loadLeaflet();
+    map = createMap($('map'), {
+      center: state.location,
+      onPick: pick,
+      places: PRESET_LOCATIONS
+    });
+    map.setLocation(state.location);
+    map.setLive(state.source === 'live');
+  } catch {
+    $('mapPanel').dataset.offline = '';
+  }
+};
 
+// Its tiles are most of what the page weighs, and the first screen is the clock:
+// they wait for the first scroll, which every way to the map begins with. The
+// library itself comes once the page has settled.
+const showMapOnScroll = () => {
+  if (window.scrollY > 0) showMap();
+  else window.addEventListener('scroll', showMap, { once: true });
+
+  if (navigator.connection?.saveData) return;
+  const idle = window.requestIdleCallback ?? setTimeout;
+  const fetchAhead = () => idle(() => loadLeaflet().catch(() => {}));
+  if (document.readyState === 'complete') fetchAhead();
+  else window.addEventListener('load', fetchAhead, { once: true });
+};
+
+const init = async () => {
   renderPlaces = createPlacesView(({ lat, lng }) =>
     pick({ lat, lng }, { recenter: true })
   );
@@ -167,6 +190,7 @@ const init = async () => {
   document.fonts?.ready.then(tick);
   darkScheme.addEventListener('change', tick);
   setStatus('idle');
+  showMapOnScroll();
   // Asking where the visitor is takes a click. Returning visitors who already
   // said yes are located straight away.
   const granted = await hasLocationPermission();
