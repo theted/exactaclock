@@ -64,7 +64,11 @@
 
 .ruler__noon {
   stroke: var(--text);
-  stroke-dasharray: 3 5;
+  stroke-width: 2.5;
+}
+
+.ruler__text--noon {
+  fill: var(--text);
 }
 
 .ruler__leader {
@@ -159,13 +163,13 @@
   position: absolute;
   gap: 0.3rem;
   height: 1.625rem;
-  padding: 0 0.3rem;
-  /* The noon line passes behind the names, not through them. */
-  background-color: var(--bg);
+  padding: 0 0.35rem;
 }
 
-.ruler__labels .place-button[aria-current] {
-  background-image: linear-gradient(var(--sun-soft), var(--sun-soft));
+/* Lying down, the names lean like the stations on a line map. */
+.ruler:not(.ruler--upright) .place-button {
+  rotate: -45deg;
+  transform-origin: 0 50%;
 }
 
 /* On its side the labels are the tap targets: give them a little more. */
