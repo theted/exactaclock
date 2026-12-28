@@ -1,5 +1,6 @@
 // The sum behind the clock, and the three drawings under "How it works".
 
+import { MINUTES_PER_DEGREE } from './constants.js';
 import { daysInYear } from './date.js';
 import { formatClock, formatLongitude } from './format.js';
 import { barGeometry, clockFaces, formatTerm, sumTerms } from './sum.js';
@@ -95,24 +96,64 @@ export const earthDrawing = sunHours => {
 
 /* ── A zone, its middle and its edges ───────────────────────────────── */
 
+// Where the average sun is highest at which clock time: the edges and the middle
+// line. The date line cuts the zones at ±12 h in half, so there the middle line
+// is an edge too, and one of the 30-minute edges doesn't exist.
+export const zoneMarks = ({ west, center, east }) =>
+  [...new Set([west, center, east])].map(lng => ({
+    lng,
+    isMiddle: lng === center,
+    noon: formatClock(
+      new Date((12 * 60 + (center - lng) * MINUTES_PER_DEGREE) * 60000),
+      { seconds: false }
+    )
+  }));
+
+const DRAWN_ZONE = { middle: 160, perDegree: 16, top: 52, bottom: 160 };
+
 export const zoneDrawing = ({ timezone, adjustmentRatio }) => {
-  const [left, right, middle] = [40, 280, 160];
-  const you = middle + adjustmentRatio * ((right - left) / 2);
-  const column = (x, className, minutes, lng) =>
-    `<line class="${className}" x1="${x}" y1="52" x2="${x}" y2="160"/>` +
-    `<circle class="draw__sun" cx="${x}" cy="38" r="7"/>` +
-    `<text x="${x}" y="18" text-anchor="middle">${minutes}</text>` +
-    `<text x="${x}" y="178" text-anchor="middle">${formatLongitude(lng)}</text>`;
+  const { middle, perDegree, top, bottom } = DRAWN_ZONE;
+  const x = lng => middle + (lng - timezone.center) * perDegree;
+  const [left, right] = [x(timezone.west), x(timezone.east)];
+  const you = middle + adjustmentRatio * 7.5 * perDegree;
+  const marks = zoneMarks(timezone)
+    .map(
+      ({ lng, noon, isMiddle }) =>
+        `<line class="${isMiddle ? 'draw__sun-line' : 'draw__dash'}" x1="${x(lng)}" y1="${top}" x2="${x(lng)}" y2="${bottom}"/>` +
+        `<circle class="draw__sun" cx="${x(lng)}" cy="38" r="7"/>` +
+        `<text x="${x(lng)}" y="18" text-anchor="middle">${noon}</text>` +
+        `<text x="${x(lng)}" y="178" text-anchor="middle">${formatLongitude(lng)}</text>`
+    )
+    .join('');
+  const isHalf = right - left < 15 * perDegree;
+  const beyond = left === middle ? middle - 14 : middle + 14;
+  const dateLine = isHalf
+    ? `<text x="${beyond}" y="102" text-anchor="${left === middle ? 'end' : 'start'}">the date line</text>` +
+      `<text x="${beyond}" y="120" text-anchor="${left === middle ? 'end' : 'start'}">ends this zone</text>`
+    : '';
+  // On the side away from the middle line, unless that is over the date line.
+  const isWest = you < middle || (isHalf && right === middle);
   return (
-    `<rect class="draw__wedge" x="${left}" y="52" width="${right - left}" height="108"/>` +
-    column(left, 'draw__dash', '12:30', timezone.west) +
-    column(middle, 'draw__sun-line', '12:00', timezone.center) +
-    column(right, 'draw__dash', '11:30', timezone.east) +
+    `<rect class="draw__wedge" x="${left}" y="${top}" width="${right - left}" height="${bottom - top}"/>` +
+    marks +
+    dateLine +
     `<line class="draw__line" x1="${middle}" y1="112" x2="${you}" y2="112"/>` +
     `<circle class="draw__you" cx="${you}" cy="112" r="6"/>` +
-    `<text x="${you < middle ? you - 12 : you + 12}" y="116" text-anchor="${you < middle ? 'end' : 'start'}">you</text>` +
+    `<text x="${isWest ? you - 12 : you + 12}" y="116" text-anchor="${isWest ? 'end' : 'start'}">you</text>` +
     `<text x="160" y="212" text-anchor="middle">when the average sun is highest</text>`
   );
+};
+
+// The same in words, for whoever can't see it.
+export const zoneLabel = timezone => {
+  const marks = zoneMarks(timezone).map(
+    ({ lng, noon }) => `${noon} at ${formatLongitude(lng)}`
+  );
+  const kind =
+    marks.length < 3
+      ? 'Half a time zone, cut by the date line'
+      : 'A 15° time zone';
+  return `${kind}. The average sun is highest at ${marks.join(', ')}.`;
 };
 
 /* ── Two waves ──────────────────────────────────────────────────────── */
@@ -178,9 +219,10 @@ export const createDrawings = () => {
     const hours =
       apparentTime.getUTCHours() + apparentTime.getUTCMinutes() / 60;
     draw('drawEarth', hours, () => earthDrawing(hours));
-    draw('drawZone', `${timezone.offset}|${adjustmentRatio.toFixed(3)}`, () =>
-      zoneDrawing(result)
-    );
+    draw('drawZone', `${timezone.offset}|${adjustmentRatio.toFixed(3)}`, () => {
+      $('drawZone').setAttribute('aria-label', zoneLabel(timezone));
+      return zoneDrawing(result);
+    });
     if (draw('drawWaves', day, () => waveDrawing(day))) {
       const { tiltMinutes, orbitMinutes } = getEquationOfTimeParts(
         new Date(day)
