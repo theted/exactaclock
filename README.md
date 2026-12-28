@@ -80,7 +80,8 @@ H = (clock − 12 h) × 15° + λ − zone meridian
 ```
 
 The second line turns the dial for your longitude, so its numbers are those of your zone's
-clock. What is left is the equation of time, which changes through the year and so can't be in
+clock. After "My location" it is the clock of your device instead: Paris goes by UTC+1, though
+the sun would put it in UTC+0. What is left is the equation of time, which changes through the year and so can't be in
 the lines: the sheet has a curve with the minutes to add for each date. Print at any size, as
 long as it isn't stretched.
 

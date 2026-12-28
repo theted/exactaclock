@@ -63,7 +63,7 @@ const tick = () => {
     width: rulerWidth
   });
   renderDrawings({ result, day });
-  renderSundial({ result, day });
+  renderSundial({ result, day, isHere: state.source === 'live' });
 };
 
 const setStatus = (source, notice = '') => {

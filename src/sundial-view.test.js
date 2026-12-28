@@ -4,6 +4,7 @@ import { getExactTime } from './exactaclock.js';
 import { createDial, gnomonFor } from './sundial.js';
 import { drawSheet, gnomonPattern } from './sundial-draw.js';
 import {
+  clockOffset,
   describeDial,
   describeReading,
   dialOffset,
@@ -15,9 +16,11 @@ const malmo = { lat: 55.605, lng: 13.0038 };
 const noon = iso => Date.parse(`${iso.slice(0, 10)}T12:00Z`);
 const read = (iso, place, choice, seen = {}) => {
   const result = getExactTime(place, new Date(iso));
+  const clock = clockOffset(result);
   return describeReading(result, {
     choice,
-    offset: dialOffset(choice, result),
+    clock,
+    offset: dialOffset(choice, clock, result),
     isUp: true,
     day: noon(iso),
     ...seen
@@ -26,12 +29,12 @@ const read = (iso, place, choice, seen = {}) => {
 
 describe('the dial in words', () => {
   test('says where a dial made here is right', () => {
-    expect(describeDial(getExactTime(malmo))).toBe(
+    expect(describeDial(getExactTime(malmo), 60)).toBe(
       'Print it, fold it, put it in the sun. Its hour lines are spaced for 55.6° N and are turned 8 minutes for your longitude. That makes it right to the minute for 16 km to the east and west.'
     );
     // A minute of sun is a quarter of a degree: 27.8 km on the equator.
     expect(goodForKm(0)).toBeCloseTo(27.8, 1);
-    expect(describeDial(getExactTime({ lat: 90, lng: 0 }))).toMatch(
+    expect(describeDial(getExactTime({ lat: 90, lng: 0 }), 0)).toMatch(
       /^[^,]+, fold it, put it in the sun\. Its hour lines are spaced for 90\.0° N and need no turning for your longitude\.$/
     );
   });
@@ -48,18 +51,33 @@ describe('the dial in words', () => {
   test('says when there is a shadow again', () => {
     const down = { isUp: false };
     expect(read('2026-12-28T05:00Z', malmo, 'zone', down)).toMatch(
-      /no shadow to read\. It rises at 08:36 on the zone clock\.$/
+      /no shadow to read\. It rises at 08:36 on a UTC\+1 clock\.$/
     );
     expect(read('2026-12-28T20:00Z', malmo, 'sun', down)).toMatch(
-      /It rises at 08:3[67] on the zone clock\.$/
+      /It rises at 08:3[67] on a UTC\+1 clock\.$/
     );
     expect(
       read('2026-12-28T11:00Z', { lat: 69.65, lng: 18.96 }, 'zone', down)
     ).toMatch(/It is back on .*15.*\.$/);
   });
 
-  test('names clocks with a real minus sign', () => {
-    expect([60, 0, -300].map(zoneClock)).toEqual(['UTC+1', 'UTC+0', 'UTC−5']);
+  test('names clocks as the rest of the page does', () => {
+    expect([60, 0, -300, 330, -210].map(zoneClock)).toEqual([
+      'UTC+1',
+      'UTC+0',
+      'UTC-5',
+      'UTC+5:30',
+      'UTC-3:30'
+    ]);
+  });
+
+  test('goes by the clock on the wall where the visitor stands', () => {
+    const paris = getExactTime({ lat: 48.8566, lng: 2.3522 });
+    expect(clockOffset(paris)).toBe(0);
+    expect(clockOffset(paris, 60)).toBe(60);
+    expect(describeDial(paris, 60)).toContain('are turned 51 minutes');
+    // A phone still on Tokyo time says nothing about Paris.
+    expect(clockOffset(paris, 540)).toBe(0);
   });
 });
 

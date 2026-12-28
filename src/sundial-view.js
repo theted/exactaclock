@@ -21,25 +21,48 @@ const KM_PER_DEGREE = 111.32;
 
 /* ── What the dial shows (tested) ───────────────────────────────────── */
 
+// "UTC+1", or "UTC+5:30" for the clocks that go by half hours.
 export const zoneClock = minutes => {
-  const hours = Math.abs(minutes / 60);
-  return `UTC${minutes < 0 ? '−' : '+'}${hours}`;
+  const total = Math.abs(minutes);
+  const rest = total % 60 ? `:${String(total % 60).padStart(2, '0')}` : '';
+  return `UTC${minutes < 0 ? '-' : '+'}${Math.floor(total / 60)}${rest}`;
 };
 
+// Standard time on this device, in minutes ahead of UTC: the smaller of its
+// midwinter and midsummer offsets, whichever half of the Earth it is on.
+export const deviceStandardOffset = year =>
+  -Math.max(
+    ...[0, 6].map(month => new Date(year, month, 1).getTimezoneOffset())
+  );
+
+// A clock farther than this from the sun belongs to somewhere else: a traveller's
+// phone that hasn't noticed yet. The real record, in western China, is 3 hours.
+const FARTHEST_CLOCK = 200;
+
+/**
+ * The clock a dial should agree with, in minutes ahead of UTC: the zone's, as on
+ * the rest of the page, but for a visitor standing here the one on their wall.
+ * Paris goes by UTC+1, though it lies in UTC+0.
+ */
+export const clockOffset = (
+  { timezone, solarOffsetMinutes },
+  deviceOffset = null
+) =>
+  deviceOffset !== null &&
+  Math.abs(deviceOffset - solarOffsetMinutes) < FARTHEST_CLOCK
+    ? deviceOffset
+    : timezone.offset * 60;
+
 // How far the dial's own clock is ahead of UTC, for each of the choices.
-export const dialOffset = (choice, { timezone, solarOffsetMinutes }) =>
-  ({
-    zone: timezone.offset * 60,
-    summer: timezone.offset * 60 + 60,
-    sun: solarOffsetMinutes
-  })[choice];
+export const dialOffset = (choice, clock, { solarOffsetMinutes }) =>
+  ({ zone: clock, summer: clock + 60, sun: solarOffsetMinutes })[choice];
 
 // How far east or west a dial made here is right to the minute, in km.
 export const goodForKm = lat =>
   (KM_PER_DEGREE * Math.cos((lat * Math.PI) / 180)) / MINUTES_PER_DEGREE;
 
-export const describeDial = ({ coordinates, adjustmentMinutes }) => {
-  const turn = Math.round(Math.abs(adjustmentMinutes));
+export const describeDial = ({ coordinates, solarOffsetMinutes }, clock) => {
+  const turn = Math.round(Math.abs(solarOffsetMinutes - clock));
   const turned =
     turn === 0
       ? 'need no turning for your longitude'
@@ -54,24 +77,24 @@ export const describeDial = ({ coordinates, adjustmentMinutes }) => {
 
 const roundToMinute = ms => Math.round(ms / MS_PER_MINUTE) * MS_PER_MINUTE;
 
-const whenItRises = (day, coordinates, now, zoneOffset) => {
+const whenItRises = (day, coordinates, now, offset) => {
   const today = getSunEvents(day, coordinates);
   // Through a polar night the answer is a date.
   if (today.polar) return describeDayLength(day, coordinates);
   const { sunrise } =
     now < today.sunrise ? today : getSunEvents(day + MS_PER_DAY, coordinates);
   if (!sunrise) return '';
-  const clock = new Date(sunrise.getTime() + zoneOffset * MS_PER_MINUTE);
-  return `It rises at ${formatClock(clock, { seconds: false })} on the zone clock.`;
+  const clock = new Date(sunrise.getTime() + offset * MS_PER_MINUTE);
+  return `It rises at ${formatClock(clock, { seconds: false })} on a ${zoneClock(offset)} clock.`;
 };
 
 // The shadow in words: what it shows and how that becomes the time.
 export const describeReading = (
-  { now, coordinates, timezone, equationOfTimeMinutes },
-  { choice, offset, isUp, isOnPlate = true, day }
+  { now, coordinates, equationOfTimeMinutes },
+  { choice, clock: wall, offset, isUp, isOnPlate = true, day }
 ) => {
   if (!isUp) {
-    return `The sun is down, so there is no shadow to read. ${whenItRises(day, coordinates, now, timezone.offset * 60)}`;
+    return `The sun is down, so there is no shadow to read. ${whenItRises(day, coordinates, now, wall)}`;
   }
   if (!isOnPlate) {
     return 'The sun is up, but so low that the shadow misses the numbers.';
@@ -98,20 +121,24 @@ export const createSundial = () => {
   let drawn = '';
 
   const draw = () => {
-    const { result, day } = latest;
-    const { now, coordinates, timezone, adjustmentMinutes } = result;
+    const { result, day, isHere } = latest;
+    const { now, coordinates, solarOffsetMinutes } = result;
     const choice = choices.find(input => input.checked).value;
-    const offset = dialOffset(choice, result);
+    const clock = clockOffset(
+      result,
+      isHere ? deviceStandardOffset(now.getFullYear()) : null
+    );
+    const offset = dialOffset(choice, clock, result);
 
-    const key = [coordinates.lat, coordinates.lng, choice].join('|');
+    const key = [coordinates.lat, coordinates.lng, choice, clock].join('|');
     const year = new Date(day).getUTCFullYear();
     if (made.key !== `${key}|${year}`) {
       made = { key: `${key}|${year}`, dial: createDial(coordinates, offset) };
-      const zone = zoneClock(timezone.offset * 60);
-      const summer = zoneClock(timezone.offset * 60 + 60);
+      const zone = zoneClock(clock);
+      const summer = zoneClock(clock + 60);
       $('dialZone').textContent = `${zone} clocks`;
       $('dialSummer').textContent = `${summer}, for summer time`;
-      $('dialLede').textContent = keepUnits(describeDial(result));
+      $('dialLede').textContent = keepUnits(describeDial(result, clock));
       sheet.innerHTML = drawSheet(made.dial, {
         place: formatPlace(result.nearestCity),
         clock: {
@@ -120,7 +147,7 @@ export const createSundial = () => {
           sun: 'sun time'
         }[choice],
         year,
-        constant: choice === 'sun' ? -adjustmentMinutes : 0,
+        constant: choice === 'sun' ? clock - solarOffsetMinutes : 0,
         addsHour: choice !== 'summer'
       });
     }
@@ -139,6 +166,7 @@ export const createSundial = () => {
     svg.innerHTML = drawDial(dial, shadow, mark);
     const reading = describeReading(result, {
       choice,
+      clock,
       offset,
       isUp: Boolean(shadow),
       isOnPlate: Boolean(mark),
