@@ -70,7 +70,9 @@ export const createMap = (element, { center, onPick, places = [] }) => {
 
   const marker = L.marker(toLatLng(center), {
     draggable: true,
-    keyboard: true,
+    // Leaflet's marker takes focus but no keys. The list and the coordinates
+    // form are the keyboard ways to choose a place.
+    keyboard: false,
     title: 'Selected location — drag to move',
     icon: L.divIcon({
       className: 'sun-marker',

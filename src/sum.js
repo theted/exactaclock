@@ -3,13 +3,21 @@
 
 import { formatDuration } from './format.js';
 
-// Whole seconds that add up exactly on screen. The clocks show whole seconds,
-// so the season term takes up the rounding.
-export const sumTerms = ({ standardTime, apparentTime, adjustmentMinutes }) => {
-  const seconds = date => Math.floor(date.getTime() / 1000);
-  const total = seconds(apparentTime) - seconds(standardTime);
+// Whole seconds that add up exactly on screen, and that stay put from one tick to
+// the next: only the zone clock moves. The season term takes up the rounding.
+export const sumTerms = ({ adjustmentMinutes, equationOfTimeMinutes }) => {
+  const total = Math.round((adjustmentMinutes + equationOfTimeMinutes) * 60);
   const place = Math.round(adjustmentMinutes * 60);
   return { place, season: total - place, total };
+};
+
+// The clocks as they read on screen. All of them show whole seconds, a whole
+// number of seconds apart, so they turn together, once a second.
+export const clockFaces = result => {
+  const { place, total } = sumTerms(result);
+  const zone = Math.floor(result.standardTime.getTime() / 1000);
+  const [mean, sun] = [place, total].map(s => new Date((zone + s) * 1000));
+  return { zone: new Date(zone * 1000), mean, sun };
 };
 
 export const formatTerm = seconds =>

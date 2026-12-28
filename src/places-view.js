@@ -3,13 +3,12 @@
 
 import { PLACE_GROUPS, PRESET_LOCATIONS } from './constants.js';
 import { calculateDistance } from './exactaclock.js';
-import { formatLongitude } from './format.js';
+import { formatLongitude, keepUnits } from './format.js';
 import {
   byNoon,
   describeNoon,
   formatNoon,
   spreadLabels,
-  stackLabels,
   withNoons,
   zoneNoon,
   zoneRuler
@@ -20,8 +19,14 @@ const $ = id => document.getElementById(id);
 const MS_PER_MINUTE = 60 * 1000;
 // A pin this close to a listed place is that place.
 const SAME_PLACE_KM = 12;
-// Below this width the ruler stands on end.
-const UPRIGHT_BELOW = 720;
+// Slanted names take this much of the axis each, measured along it: less on a
+// narrow ruler, but never so little that they touch.
+const SLANT_SPACING = { least: 27, most: 34 };
+const SLANT = Math.SQRT1_2; // the sine, and cosine, of 45°
+// What a slanted name may stick out past its dot.
+const SLANT_REACH = 100;
+// Narrower than this and the ruler stands on end, however few the names.
+const UPRIGHT_BELOW = 600;
 
 const element = (tag, className, text = '') => {
   const node = document.createElement(tag);
@@ -83,49 +88,49 @@ const quarters = ({ start, end }) => {
   return Array.from({ length: count }, (_, i) => new Date(first + i * step));
 };
 
+// Lying down, the ruler is a line map: every name on one slanted row, as close
+// above its dot as its neighbours allow. However crowded a zone gets, it grows
+// no taller.
 const flat = (ruler, buttons, width) => {
+  const sizes = buttons.map(button => button.offsetWidth);
   const height = buttons[0]?.offsetHeight ?? 24;
   const x = at => 1 + at * (width - 2);
-  const spots = stackLabels(
-    ruler.places.map((place, i) => ({
-      x: x(place.at),
-      size: buttons[i].offsetWidth
-    })),
-    width
+  const reach = Math.max(0, ...sizes) * SLANT;
+  const axis = Math.ceil(reach + height + 26);
+  // The last name leans out past its dot, but not past the end of the ruler.
+  const room = width - (sizes.at(-1) ?? 0) * SLANT;
+  const spread = spreadLabels(
+    ruler.places.map(place => x(place.at)),
+    Math.max(SLANT_SPACING.least, Math.min(SLANT_SPACING.most, width / 33)),
+    room
   );
-  const rowCount = Math.max(1, ...spots.map(spot => spot.row + 1));
-  const axis = rowCount * height + 22;
   const leaders = ruler.places.map((place, i) => {
-    const top = axis - 10 - (spots[i].row + 1) * height;
-    buttons[i].style.left = `${spots[i].left}px`;
-    buttons[i].style.top = `${top}px`;
+    const dot = x(place.at);
+    const foot = axis - 32;
+    buttons[i].style.left = `${spread[i]}px`;
+    buttons[i].style.top = `${foot - height / 2}px`;
     return (
-      line('ruler__leader', x(place.at), top + 3, x(place.at), axis) +
-      `<circle class="ruler__dot" cx="${x(place.at)}" cy="${axis}" r="3.5"/>`
+      `<path class="ruler__leader" d="M${dot} ${axis}V${axis - 9}L${spread[i]} ${axis - 24}V${foot}"/>` +
+      `<circle class="ruler__dot" cx="${dot}" cy="${axis}" r="3.5"/>`
     );
   });
   const ticks = quarters(ruler).map(time => {
     const at = x(ruler.fraction(time));
     const noon = time.getUTCHours() === 12 && time.getUTCMinutes() === 0;
     return (
-      line(
-        noon ? 'ruler__noon' : 'ruler__tick',
-        at,
-        noon ? 0 : axis,
-        at,
-        axis + 7
-      ) +
+      line(noon ? 'ruler__noon' : 'ruler__tick', at, axis, at, axis + 9) +
       text(
         at,
-        axis + 24,
+        axis + 26,
         'middle',
-        noon ? 'Clock noon 12:00' : formatNoon(time)
+        noon ? 'Clock noon 12:00' : formatNoon(time),
+        noon ? 'ruler__text ruler__text--noon' : 'ruler__text'
       )
     );
   });
   const { zone } = ruler;
   return {
-    height: axis + 70,
+    height: axis + 72,
     point: at => ({ x: x(at), y: axis }),
     svg:
       line('ruler__axis', x(0), axis, x(1), axis) +
@@ -252,17 +257,18 @@ export const createPlacesView = onSelect => {
     });
   };
 
-  const drawRuler = (day, coordinates, chosen) => {
-    const width = ruler.clientWidth;
+  const drawRuler = (day, coordinates, chosen, width) => {
     if (!width) return;
     const pin = chosen ?? { ...coordinates, label: 'Your pin' };
     const places = chosen ? PRESET_LOCATIONS : [...PRESET_LOCATIONS, pin];
-    const isUpright = width < UPRIGHT_BELOW;
     const fonts = document.fonts?.status;
     const key = [day, pin.lat, pin.lng, width, fonts].join('|');
     if (key === drawn) return;
     drawn = key;
     const zoned = zoneRuler(day, coordinates, places);
+    const isUpright =
+      width < UPRIGHT_BELOW ||
+      zoned.places.length * SLANT_SPACING.least > width - SLANT_REACH;
     const focused = labels.contains(document.activeElement)
       ? document.activeElement.dataset.place
       : null;
@@ -288,20 +294,21 @@ export const createPlacesView = onSelect => {
     const name = chosen?.label;
     const story = describeNoon(
       name,
-      zoneNoon(day, coordinates),
+      // The noon of the place that is named, as beside its name on the ruler.
+      zoneNoon(day, pin),
       zoned.places.filter(place => place.label !== 'Your pin')
     );
-    $('noonStory').textContent = story;
+    $('noonStory').textContent = keepUnits(story);
     $('zoneLede').textContent =
       `Every clock in ${zoned.zone.name} strikes twelve at once. The sun gets to the places in it one after another, from the east.`;
   };
 
   // `now` marks where on the ruler the sun stands at this very moment: it is
   // highest wherever solar noon is this time.
-  return ({ day, coordinates, now }) => {
+  return ({ day, coordinates, now, width }) => {
     const chosen = findPlace(coordinates);
     updateList(day, chosen);
-    drawRuler(day, coordinates, chosen);
+    drawRuler(day, coordinates, chosen, width);
     if (!layout) return;
     const at = layout.fraction(now);
     sun.hidden = !(at >= 0 && at <= 1);

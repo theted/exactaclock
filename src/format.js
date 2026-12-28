@@ -31,6 +31,10 @@ export const formatLongitude = lng => {
   return `${value}° ${lng > 0 ? 'E' : 'W'}`;
 };
 
+// "55.6° N", for prose.
+export const formatLatitude = lat =>
+  `${Math.abs(lat).toFixed(1)}°${Math.abs(lat) < 0.05 ? '' : lat > 0 ? ' N' : ' S'}`;
+
 // "+01:12", or "+01:12:16" with seconds, rounded to the last unit shown.
 export const formatOffset = (minutes, { seconds = false } = {}) => {
   const unit = seconds ? 1 : 60;
@@ -60,6 +64,13 @@ export const formatDuration = minutes => {
     .filter(Boolean)
     .join(' ');
 };
+
+// Keeps a span of time or a distance on one line, with its sign, by fixed spaces:
+// "− 2 min 24 s", "16 km".
+export const keepUnits = text =>
+  text
+    .replace(/(\d) (h|min|s|km)\b/g, '$1\u00a0$2')
+    .replace(/(\d\u00a0(?:h|min)|[−+]) (?=\d)/g, '$1\u00a0');
 
 // "12 min 30 s ahead" style summaries.
 export const formatAdjustment = adjustmentMinutes => {

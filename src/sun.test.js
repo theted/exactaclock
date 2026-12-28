@@ -4,7 +4,8 @@ import {
   getEquationOfTimeParts,
   getSolarCoordinates,
   getSunAltitude,
-  getSunEvents
+  getSunEvents,
+  getSunPosition
 } from './sun.js';
 
 const MINUTE = 60 * 1000;
@@ -86,6 +87,34 @@ describe('getSunAltitude', () => {
       lng: 0
     });
     expect(getSunAltitude(noon, { lat: 0, lng: 0 })).toBeGreaterThan(89.5);
+  });
+});
+
+describe('getSunPosition', () => {
+  // The worked example of NREL's Solar Position Algorithm (Reda and Andreas,
+  // TP-560-34302): Golden, Colorado, 17 October 2003, 12:30:30 MST. Elevation
+  // 39.872° before refraction, azimuth 194.340°.
+  test('matches the published altitude and azimuth', () => {
+    const { altitude, azimuth } = getSunPosition(
+      new Date('2003-10-17T19:30:30Z'),
+      { lat: 39.742476, lng: -105.1786 }
+    );
+    expect(altitude).toBeCloseTo(39.872, 1);
+    expect(Math.abs(altitude - 39.872)).toBeLessThan(0.02);
+    expect(Math.abs(azimuth - 194.34)).toBeLessThan(0.02);
+  });
+
+  // timeanddate.com for Malmö, 28 December 2026: rises at 133°, sets at 227°.
+  test('puts sunrise in the south-east and sunset in the south-west', () => {
+    const malmo = { lat: 55.605, lng: 13.0038 };
+    const { sunrise, noon, sunset } = getSunEvents(
+      Date.parse('2026-12-28T12:00Z'),
+      malmo
+    );
+    const azimuth = date => getSunPosition(date, malmo).azimuth;
+    expect(Math.abs(azimuth(sunrise) - 133)).toBeLessThan(0.6);
+    expect(azimuth(noon)).toBeCloseTo(180, 1);
+    expect(Math.abs(azimuth(sunset) - 227)).toBeLessThan(0.6);
   });
 });
 

@@ -125,7 +125,11 @@
   inset: 0;
   background: var(--sun);
   border-radius: 50%;
-  animation: halo 2.4s ease-out infinite;
+  opacity: 0.3;
+  transform: scale(1.35);
+  /* A few beats to say "found you", then a still ring: an endless pulse would
+     keep the screen redrawing for as long as the page is open. */
+  animation: halo 2.4s ease-out 3;
 }
 
 @keyframes halo {

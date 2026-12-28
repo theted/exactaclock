@@ -5,7 +5,6 @@ import {
   byNoon,
   describeNoon,
   spreadLabels,
-  stackLabels,
   withNoons,
   zoneNoon,
   zoneRuler
@@ -57,28 +56,20 @@ describe('noons', () => {
   });
 });
 
-describe('label layout', () => {
-  test('stacks crowded labels without overlap or crossed leaders', () => {
-    const xs = [5, 100, 104, 108, 110, 140, 300, 302, 395];
-    const items = xs.map(x => ({ x, size: 60 }));
-    const placed = stackLabels(items, 400);
-    placed.forEach((a, i) => {
-      expect(a.left).toBeGreaterThanOrEqual(0);
-      expect(a.left + 60).toBeLessThanOrEqual(400);
-      placed.forEach((b, j) => {
-        if (i === j) return;
-        if (a.row === b.row)
-          expect(Math.abs(a.left - b.left)).toBeGreaterThan(60);
-        // The leader of a higher label stays clear of the lower one.
-        if (a.row > b.row) {
-          expect(xs[i] > b.left && xs[i] < b.left + 60).toBe(false);
-        }
-      });
-    });
-    expect(Math.max(...placed.map(p => p.row))).toBeLessThan(4);
-  });
+test('puts you on an island, but in a town', () => {
+  const { places } = zoneRuler(day, place('London'), PRESET_LOCATIONS);
+  const london = places.find(({ label }) => label === 'London');
+  expect(describeNoon('London', london.noon, places)).toMatch(
+    /^In London .* on Null Island 1 min earlier and in Dublin 2\d min later\.$/
+  );
+  const island = places.find(({ label }) => label === 'Null Island');
+  expect(describeNoon('Null Island', island.noon, places)).toMatch(
+    /^On Null Island the sun is highest/
+  );
+});
 
-  test('spreads vertical labels apart and keeps their order', () => {
+describe('label layout', () => {
+  test('spreads labels apart and keeps their order', () => {
     const spread = spreadLabels([0, 1, 2, 200, 201, 398, 399, 400], 20, 400);
     spread.slice(1).forEach((y, i) => {
       expect(y - spread[i]).toBeGreaterThanOrEqual(20 - 1e-9);

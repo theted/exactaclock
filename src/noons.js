@@ -60,9 +60,14 @@ export const describeGap = (noon, other) => {
   return `${Math.abs(minutes)} min ${minutes < 0 ? 'earlier' : 'later'}`;
 };
 
+// You are in a town but on an island, even one that isn't there.
+const inPlace = name => `${name === 'Null Island' ? 'on' : 'in'} ${name}`;
+
 // The chosen place against the two ends of its zone's places.
 export const describeNoon = (name, noon, places) => {
-  const where = name ? `In ${name}` : 'At your pin';
+  const where = name
+    ? inPlace(name).replace(/^./, letter => letter.toUpperCase())
+    : 'At your pin';
   const first = `${where} the sun is highest at ${formatNoon(noon)}.`;
   const others = [places[0], places.at(-1)].filter(
     (place, i, ends) =>
@@ -70,58 +75,14 @@ export const describeNoon = (name, noon, places) => {
   );
   if (others.length === 0) return first;
   const gaps = others.map(
-    place => `in ${place.label} ${describeGap(noon, place.noon)}`
+    place => `${inPlace(place.label)} ${describeGap(noon, place.noon)}`
   );
   return `${first} On the same clock it gets there ${gaps.join(' and ')}.`;
 };
 
 /**
- * Horizontal ruler: labels fill rows upwards from the axis, each hanging left
- * or right of its own leader line. A label in one row never lies across the
- * leader of a label still to be placed higher up, so leaders cross no text.
- * `items` are sorted by `x`; returns `{ left, row }` for each.
- */
-export const stackLabels = (items, width, gap = 6) => {
-  const spots = [];
-  let waiting = items.map((_, i) => i);
-
-  for (let row = 0; waiting.length; row += 1) {
-    let end = -Infinity;
-    waiting.forEach(i => {
-      const { x, size } = items[i];
-      const left = [x - size, x].find(
-        start =>
-          start >= 0 &&
-          start + size <= width &&
-          start >= end + gap &&
-          waiting.every(
-            j =>
-              j === i ||
-              spots[j] ||
-              items[j].x < start - 1 ||
-              items[j].x > start + size + 1
-          )
-      );
-      if (left === undefined) return;
-      spots[i] = { left, row };
-      end = left + size;
-    });
-    // Too crowded against an edge for any clean spot: take one regardless.
-    if (waiting.every(i => !spots[i])) {
-      const { x, size } = items[waiting[0]];
-      spots[waiting[0]] = {
-        left: Math.max(0, Math.min(width - size, x)),
-        row
-      };
-    }
-    waiting = waiting.filter(i => !spots[i]);
-  }
-  return spots;
-};
-
-/**
- * Vertical ruler: every label gets its own line, as close to its true place as
- * the others allow. `targets` are sorted; returns positions at least
+ * Room for the names beside the ruler: every label gets its own line, as close
+ * to its true place as the others allow. `targets` are sorted; returns positions at least
  * `spacing` apart, inside [0, length].
  */
 export const spreadLabels = (targets, spacing, length) => {

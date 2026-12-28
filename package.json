@@ -5,9 +5,9 @@
   "type": "module",
   "main": "index.html",
   "scripts": {
-    "start": "http-server . -p 3003 -o --cors",
-    "serve": "http-server . -p 3003 --cors",
-    "dev": "http-server . -p 3003 -o --cors",
+    "start": "http-server . -a 127.0.0.1 -p 3003 -c-1 -o",
+    "serve": "http-server . -a 127.0.0.1 -p 3003 -c-1",
+    "dev": "http-server . -a 127.0.0.1 -p 3003 -c-1 -o",
     "build": "bash scripts/build.sh",
     "test": "vitest",
     "test:run": "vitest run",
@@ -19,7 +19,7 @@
     "check": "npm run lint && npm run format:check && npm run test:run"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.19.0"
   },
   "devDependencies": {
     "eslint": "^9.39.5",

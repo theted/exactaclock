@@ -1,10 +1,6 @@
-node_modules
-npm-debug.log
-.git
-.gitignore
-README.md
-.env
-coverage
-eslint.config.js
-.prettierrc
-idea.md
+# Lists what goes in, so a new file in the repo stays out of the image until it is named here.
+*
+!index.html
+!src
+!scripts/build.sh
+src/**/*.test.js

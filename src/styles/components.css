@@ -5,7 +5,7 @@
 .ground {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  max-width: 76rem;
+  max-width: var(--page);
   margin-inline: auto;
   padding: 3rem clamp(1rem, 4vw, 3rem) 2rem;
 }

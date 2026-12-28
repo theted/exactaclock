@@ -7,6 +7,10 @@
 
   --font-sans: 'Jost', ui-sans-serif, system-ui, sans-serif;
 
+  /* The widest the page gets, and how large the big clock may be in it. */
+  --page: 76rem;
+  --clock: 10.5rem;
+
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
   --radius-pill: 999px;
@@ -39,6 +43,13 @@
   --stars: 0;
 }
 
+@media (min-width: 110rem) {
+  :root {
+    --page: 88rem;
+    --clock: 13rem;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0c1020;
@@ -56,6 +67,30 @@
     --tile-filter: invert(1) hue-rotate(180deg) saturate(0.4) brightness(0.85)
       contrast(0.9);
     --shadow-md: 0 6px 20px rgb(0 0 0 / 0.45);
+  }
+}
+
+/* The drawings don't take the visitor's own colours by themselves. !important,
+   because the page sets the colours of the sky inline. */
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --surface: Canvas;
+    --line: GrayText;
+    --line-strong: CanvasText;
+    --text: CanvasText;
+    --text-muted: CanvasText;
+    --text-faint: CanvasText;
+    --sun-text: CanvasText;
+    --ink: CanvasText !important;
+    --ink-soft: CanvasText !important;
+  }
+
+  /* Backgrounds that carry meaning, which would be painted over. */
+  .term__bar *,
+  .term__bar::after,
+  .when input {
+    forced-color-adjust: none;
   }
 }
 

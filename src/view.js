@@ -5,6 +5,7 @@ import {
   drawDayArc
 } from './charts.js';
 import { dayOfYear, daysInYear } from './date.js';
+import { describeDayLength } from './daylight.js';
 import {
   formatClock,
   formatCoordinates,
@@ -13,19 +14,26 @@ import {
   formatDuration,
   formatLongitude,
   formatOffset,
-  formatPlace
+  formatPlace,
+  keepUnits
 } from './format.js';
 import { zoneNoon } from './noons.js';
 import { describeSky, getSky } from './sky.js';
+import { clockFaces, sumTerms } from './sum.js';
 import { getSunAltitude } from './sun.js';
 
 export const $ = id => document.getElementById(id);
+
+export const sizeOf = element => ({
+  width: element.clientWidth,
+  height: element.clientHeight
+});
 
 // 12:00 UTC on the calendar day the zone clock shows.
 export const shownDay = standardTime =>
   new Date(standardTime).setUTCHours(12, 0, 0, 0);
 
-// Writes only when the text actually changes, so the 4 Hz tick is cheap.
+// Writes only when the text actually changes, so a tick is cheap.
 const setText = (id, text) => {
   const element = $(id);
   if (element.textContent !== text) element.textContent = text;
@@ -54,14 +62,17 @@ export const describeDifference = ({
 }) => {
   const zone = timezone.name;
   const meridian = `${formatLongitude(timezone.center)} meridian`;
-  const total = adjustmentMinutes + equationOfTimeMinutes;
+  // The same whole seconds as in the sum further down the page.
+  const terms = sumTerms({ adjustmentMinutes, equationOfTimeMinutes });
+  const total = terms.total / 60;
+  const early = terms.season / 60;
 
   const place = isZero(adjustmentMinutes)
     ? `You’re right on the ${meridian}, so where you stand adds nothing.`
     : `You’re ${formatDistance(distanceKm)} ${adjustmentMinutes > 0 ? 'east' : 'west'} of the ${meridian}, which puts the sun ${formatDuration(adjustmentMinutes)} ${adjustmentMinutes > 0 ? 'ahead' : 'behind'}.`;
-  const season = isZero(equationOfTimeMinutes)
+  const season = isZero(early)
     ? ''
-    : ` At this time of year the sun itself runs ${formatDuration(equationOfTimeMinutes)} ${equationOfTimeMinutes > 0 ? 'early' : 'late'}.`;
+    : ` At this time of year the sun itself runs ${formatDuration(early)} ${early > 0 ? 'early' : 'late'}.`;
   const detail = `${place}${season}`;
 
   if (isZero(total)) {
@@ -134,15 +145,15 @@ const renderSun = result => {
 
 // Everything that moves with the clock.
 export const renderClock = result => {
-  const { now, exactTime, apparentTime, standardTime } = result;
+  const { zone, mean, sun } = clockFaces(result);
   renderSun(result);
-  const solar = formatClock(apparentTime);
+  const solar = formatClock(sun);
   setText('solarHm', solar.slice(0, 5));
   setText('solarSec', solar.slice(5));
-  setText('solarDate', formatDate(apparentTime));
-  setText('meanTime', formatClock(exactTime));
-  setText('zoneTime', formatClock(standardTime));
-  setText('utcTime', formatClock(now));
+  setText('solarDate', formatDate(sun));
+  setText('meanTime', formatClock(mean));
+  setText('zoneTime', formatClock(zone));
+  setText('utcTime', formatClock(result.now));
   const title = `${solar.slice(0, 5)} apparent solar time · Exactaclock`;
   if (document.title !== title) document.title = title;
 };
@@ -199,7 +210,7 @@ const changed = (() => {
 
 export const renderSky = (
   { now, standardTime, coordinates },
-  { preferDark = false } = {}
+  { preferDark = false, arcSize = sizeOf($('dayArc')) } = {}
 ) => {
   const altitude = getSunAltitude(now, coordinates);
   const place = `${coordinates.lat.toFixed(3)},${coordinates.lng.toFixed(3)}`;
@@ -222,13 +233,19 @@ export const renderSky = (
     drawAnalemma($('analemma'), day, coordinates);
   }
 
-  const svg = $('dayArc');
-  const size = { width: svg.clientWidth, height: svg.clientHeight };
+  const { width, height } = arcSize;
   const minute = Math.floor(now.getTime() / MINUTE_MS);
-  if (changed('arc', day, place, minute, size.width, size.height)) {
+  if (changed('arc', day, place, minute, width, height)) {
     const arc = dayArc(day, coordinates);
-    drawDayArc(svg, arc, now, size);
-    setText('daylight', describeDaylight(arc));
+    drawDayArc($('dayArc'), arc, now, arcSize);
+    if (changed('daylight', day, place)) {
+      setText(
+        'daylight',
+        keepUnits(
+          `${describeDaylight(arc)} ${describeDayLength(day, coordinates)}`
+        )
+      );
+    }
   }
 };
 
