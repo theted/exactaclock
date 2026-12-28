@@ -6,7 +6,7 @@ true solar time at your exact longitude, and how far that is from the zone clock
 Where you stand in your zone accounts for up to 30 minutes either way. The season adds
 the equation of time: up to 14 minutes late in February and 16 early in November.
 
-![Exactaclock in Stockholm on 27 December: the sky over the city with sun time 12:10 in large digits against 11:59 on UTC+1 clocks, the figure of eight of the analemma with today's sun 11 minutes right of the clock line, and today's low sun arc peaking at 11:48](docs/screenshot.webp)
+![Exactaclock in Stockholm on 28 December: the sky over the city with sun time 12:10 in large digits against 11:59 on UTC+1 clocks, the figure of eight of the analemma with today's sun 11 minutes right of the clock line, and today's low sun arc peaking at 11:49, with 6 h 9 min of daylight](docs/screenshot.webp)
 
 ## How it works
 
@@ -47,13 +47,15 @@ Latitude _is_ used for the "nearest city" readout, via the Haversine formula.
   chosen place, from bright day through twilight to stars
 - **♾️ Analemma**: where the sun stands at clock noon on every day of the year; its distance
   from the middle line is how wrong the clock is
-- **🕛 Today's arc**: sunrise, sunset and sun noon against clock noon, including days when
-  the sun never rises or never sets
+- **🕛 Today's arc**: sunrise, sunset and sun noon against clock noon, how long the day is and
+  whether it is growing. In a polar night, the date the sun is back
 - **📅 Another date**: slide through the year and watch the sun go round the figure of eight
 - **🗺️ Another place**: 33 one-tap places, twelve in southern Sweden; or tap the map, drag
   the pin, or type coordinates
 - **📏 Noon crosses the zone**: the places of a zone set out where the sun reaches them, so one
   clock turns out to have many noons
+- **🖨️ A sundial for exactly here**: a dial calculated for your latitude and longitude, with
+  the shadow it would throw now. Prints on one sheet of A4 with its gnomon to cut out and fold
 - **➕ The sum**: zone clock, plus where you stand, plus the time of year, equals sun time
 - **📍 Location when you ask**: "My location" follows you as you move, and compares the sun
   with your device's own clock when that runs on another offset
@@ -61,10 +63,30 @@ Latitude _is_ used for the "nearest city" readout, via the Haversine formula.
   dark preference the daytime sky stays deep blue
 - **🔒 Private**: everything is computed in the browser, with no accounts and no cookies. Page
   loads are counted as daily totals, and no IP addresses are stored
-- **🧪 Tested**: the sun's position is checked against Meeus's worked examples and US Naval
-  Observatory rise and set times
+- **🧪 Tested**: the sun's position is checked against worked examples from Meeus and NREL and
+  US Naval Observatory rise and set times, and the sundial's hour lines against published angles
 
-![Noon crosses the zone: a ruler of UTC+1 with twenty cities where the sun reaches them on 27 December, from Kiruna at 11:40 to Hamburg at 12:21, with Göteborg marked at 12:13; below it a map of southern Scandinavia and the list of places](docs/noon-crosses-the-zone.webp)
+![Noon crosses the zone: a ruler of UTC+1 with the names of 22 cities leaning over the points where the sun reaches them on 28 December, from Kiruna at 11:40 to Hamburg at 12:21, with Malmö marked at 12:09; below it a map of southern Scandinavia and the list of places](docs/noon-crosses-the-zone.webp)
+
+![A sundial for exactly here: a plate with the hours from 4 to 20 drawn for Malmö and the gnomon’s shadow at 08:54 on a June morning, beside a small picture of the A4 sheet and the button that prints it](docs/sundial.webp)
+
+## The sundial 🖨️
+
+The hour lines of a horizontal dial follow from the latitude φ and the sun's hour angle H:
+
+```
+tan(angle from the noon line) = sin φ × tan H
+H = (clock − 12 h) × 15° + λ − zone meridian
+```
+
+The second line turns the dial for your longitude, so its numbers are those of your zone's
+clock. What is left is the equation of time, which changes through the year and so can't be in
+the lines: the sheet has a curve with the minutes to add for each date. Print at any size, as
+long as it isn't stretched.
+
+Within about 28° of the equator the edge that throws the shadow is lifted off the plate,
+because the hour lines would run together otherwise. There the first and last hour of the day
+fall off the sides.
 
 ## Quick start 🚀
 
@@ -136,7 +158,12 @@ exactaclock/
     ├── date.js           # Looking at another day
     ├── noons.js          # Sun noon per place, and the ruler's label layout
     ├── places-view.js    # The ruler and the list of places
-    ├── sum.js            # The terms of the sum
+    ├── sum.js            # The terms of the sum, and what each clock reads
+    ├── daylight.js       # The length of the day and where it is heading
+    ├── sundial.js        # Hour lines, gnomon and shadow of a sundial
+    ├── sundial-draw.js   # The dial and the A4 sheet (SVG)
+    ├── sundial-view.js   # The dial on screen, its words and the print button
+    ├── ticker.js         # Wakes the page on the whole second
     ├── ground-view.js    # The sum and the "How it works" drawings
     ├── roving.js         # Arrow-key focus for the sets of places
     ├── format.js         # Display formatting
@@ -146,12 +173,13 @@ exactaclock/
     │   ├── components.css
     │   ├── sky.css       # The first screen
     │   ├── ground.css    # Below the horizon
+    │   ├── sundial.css   # The dial, and the sheet of paper
     │   └── map.css       # Map panel, overlay, Leaflet restyling
     └── *.test.js         # One test file per module
 ```
 
-`exactaclock.js`, `sun.js`, `sky.js`, `format.js` and `geolocation.js` are DOM-free, and `view.js` keeps its
-pure helpers separate from its rendering, so the tests import exactly what the browser runs.
+`exactaclock.js`, `sun.js`, `sundial.js`, `daylight.js`, `sky.js`, `format.js` and
+`geolocation.js` are DOM-free, and the views keep their pure helpers separate from their rendering, so the tests import exactly what the browser runs.
 
 ## API reference 🔧
 
