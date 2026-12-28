@@ -27,6 +27,30 @@
     <link rel="stylesheet" href="src/styles/ground.css" />
     <link rel="stylesheet" href="src/styles/sundial.css" />
     <link rel="stylesheet" href="src/styles/map.css" />
+    <!-- Every module the app is made of (test/page.test.js), so they come at once
+         instead of one import after another -->
+    <link rel="modulepreload" href="src/app.js" />
+    <link rel="modulepreload" href="src/constants.js" />
+    <link rel="modulepreload" href="src/date.js" />
+    <link rel="modulepreload" href="src/exactaclock.js" />
+    <link rel="modulepreload" href="src/sun.js" />
+    <link rel="modulepreload" href="src/geolocation.js" />
+    <link rel="modulepreload" href="src/ground-view.js" />
+    <link rel="modulepreload" href="src/format.js" />
+    <link rel="modulepreload" href="src/sum.js" />
+    <link rel="modulepreload" href="src/leaflet.js" />
+    <link rel="modulepreload" href="src/map.js" />
+    <link rel="modulepreload" href="src/places-view.js" />
+    <link rel="modulepreload" href="src/noons.js" />
+    <link rel="modulepreload" href="src/roving.js" />
+    <link rel="modulepreload" href="src/sundial-view.js" />
+    <link rel="modulepreload" href="src/daylight.js" />
+    <link rel="modulepreload" href="src/sundial.js" />
+    <link rel="modulepreload" href="src/sundial-draw.js" />
+    <link rel="modulepreload" href="src/ticker.js" />
+    <link rel="modulepreload" href="src/view.js" />
+    <link rel="modulepreload" href="src/charts.js" />
+    <link rel="modulepreload" href="src/sky.js" />
   </head>
   <body>
     <!-- The first screen is the sky over the chosen place: its colour follows
