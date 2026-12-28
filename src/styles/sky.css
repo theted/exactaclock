@@ -418,3 +418,14 @@
   border: 1.5px solid #7a4a00;
   border-radius: 50%;
 }
+
+/* No sky behind the words in the visitor's own colours. */
+@media (forced-colors: active) {
+  .sky {
+    background: Canvas;
+  }
+
+  .sky::before {
+    display: none;
+  }
+}

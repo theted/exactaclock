@@ -70,6 +70,30 @@
   }
 }
 
+/* The drawings don't take the visitor's own colours by themselves. !important,
+   because the page sets the colours of the sky inline. */
+@media (forced-colors: active) {
+  :root {
+    --bg: Canvas;
+    --surface: Canvas;
+    --line: GrayText;
+    --line-strong: CanvasText;
+    --text: CanvasText;
+    --text-muted: CanvasText;
+    --text-faint: CanvasText;
+    --sun-text: CanvasText;
+    --ink: CanvasText !important;
+    --ink-soft: CanvasText !important;
+  }
+
+  /* Backgrounds that carry meaning, which would be painted over. */
+  .term__bar *,
+  .term__bar::after,
+  .when input {
+    forced-color-adjust: none;
+  }
+}
+
 @font-face {
   font-family: 'Jost';
   font-style: normal;
