@@ -65,9 +65,12 @@ export const formatDuration = minutes => {
     .join(' ');
 };
 
-// Keeps a number and its unit on one line: "7 h 5 min" with fixed spaces.
+// Keeps a span of time or a distance on one line, with its sign, by fixed spaces:
+// "− 2 min 24 s", "16 km".
 export const keepUnits = text =>
-  text.replace(/(\d) (h|min|s|km)\b/g, '$1\u00a0$2');
+  text
+    .replace(/(\d) (h|min|s|km)\b/g, '$1\u00a0$2')
+    .replace(/(\d\u00a0(?:h|min)|[−+]) (?=\d)/g, '$1\u00a0');
 
 // "12 min 30 s ahead" style summaries.
 export const formatAdjustment = adjustmentMinutes => {

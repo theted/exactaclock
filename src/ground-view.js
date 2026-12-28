@@ -2,7 +2,7 @@
 
 import { MINUTES_PER_DEGREE } from './constants.js';
 import { daysInYear } from './date.js';
-import { formatClock, formatLongitude } from './format.js';
+import { formatClock, formatLongitude, keepUnits } from './format.js';
 import { barGeometry, clockFaces, formatTerm, sumTerms } from './sum.js';
 import { getEquationOfTimeParts } from './sun.js';
 
@@ -190,7 +190,8 @@ export const waveDrawing = day => {
   return (
     `<line class="draw__faint" x1="${WAVE.left}" y1="${WAVE.middle}" x2="${WAVE.right}" y2="${WAVE.middle}"/>` +
     `<text x="${WAVE.left}" y="${y(15)}">+15 min, early</text>` +
-    `<text x="${WAVE.left}" y="180">−15, late</text>` +
+    // Right of February, where the wave is at its lowest.
+    `<text x="${x(75)}" y="${y(-15) + 4}">−15, late</text>` +
     path('draw__dash', p => p.tiltMinutes) +
     path('draw__dots', p => p.orbitMinutes) +
     path('draw__line draw__line--heavy', p => p.tiltMinutes + p.orbitMinutes) +
@@ -229,7 +230,9 @@ export const createDrawings = () => {
       );
       setText(
         'waveToday',
-        `On the day shown: tilt ${formatTerm(Math.round(tiltMinutes * 60))}, orbit ${formatTerm(Math.round(orbitMinutes * 60))}.`
+        keepUnits(
+          `On the day shown: tilt ${formatTerm(Math.round(tiltMinutes * 60))}, orbit ${formatTerm(Math.round(orbitMinutes * 60))}.`
+        )
       );
     }
   };

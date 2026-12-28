@@ -90,7 +90,10 @@ describe('prose', () => {
 
   test('keeps numbers with their units, and nothing else', () => {
     expect(keepUnits('7 h 5 min, 16 km from 3 hills in 2 minutes')).toBe(
-      '7\u00a0h 5\u00a0min, 16\u00a0km from 3 hills in 2 minutes'
+      '7\u00a0h\u00a05\u00a0min, 16\u00a0km from 3 hills in 2 minutes'
+    );
+    expect(keepUnits('tilt − 2 min 24 s, orbit + 52 s')).toBe(
+      'tilt −\u00a02\u00a0min\u00a024\u00a0s, orbit +\u00a052\u00a0s'
     );
   });
 });
