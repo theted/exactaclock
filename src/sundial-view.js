@@ -10,7 +10,12 @@ import {
   formatPlace,
   keepUnits
 } from './format.js';
-import { getSunEvents, getSunPosition } from './sun.js';
+import {
+  getSunAltitude,
+  getSunEvents,
+  getSunPosition,
+  HORIZON_ALTITUDE
+} from './sun.js';
 import { createDial, gnomonShadow } from './sundial.js';
 import { drawDial, drawSheet } from './sundial-draw.js';
 
@@ -93,6 +98,11 @@ export const describeReading = (
   { now, coordinates, equationOfTimeMinutes },
   { choice, clock: wall, offset, isUp, isOnPlate = true, day }
 ) => {
+  // The sun is up from when its upper edge is, and throws a shadow on a level
+  // plate once its middle is: minutes later, or all of a short arctic day.
+  if (!isUp && getSunAltitude(now, coordinates) > HORIZON_ALTITUDE) {
+    return 'The sun is up, but too low to throw a shadow on the plate.';
+  }
   if (!isUp) {
     return `The sun is down, so there is no shadow to read. ${whenItRises(day, coordinates, now, wall)}`;
   }

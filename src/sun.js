@@ -91,7 +91,7 @@ const MS_PER_MINUTE = 60 * 1000;
 const MS_PER_DAY = 24 * 60 * MS_PER_MINUTE;
 // The sun's upper edge touches the horizon when its centre is this far below
 // it: 34' of refraction plus 16' of solar radius.
-const HORIZON_ALTITUDE = -0.833;
+export const HORIZON_ALTITUDE = -0.833;
 
 // Where the sun's centre is in the sky, in degrees: altitude above the horizon,
 // and azimuth from north through east.

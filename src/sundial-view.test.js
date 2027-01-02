@@ -61,6 +61,24 @@ describe('the dial in words', () => {
     ).toMatch(/It is back on .*15.*\.$/);
   });
 
+  test('knows a sun on the horizon from one that is down', () => {
+    // Up by the page's own times for sunrise and sunset, and no shadow yet.
+    const low = { isUp: false };
+    const kiruna = { lat: 67.8558, lng: 20.2253 };
+    for (const [at, place] of [
+      ['2027-01-02T07:40Z', malmo],
+      ['2027-01-02T14:44Z', malmo],
+      ['2027-01-03T10:45Z', kiruna]
+    ]) {
+      expect(read(at, place, 'zone', low)).toBe(
+        'The sun is up, but too low to throw a shadow on the plate.'
+      );
+    }
+    expect(read('2027-01-02T07:30Z', malmo, 'zone', low)).toMatch(
+      /^The sun is down.* rises at 08:36/
+    );
+  });
+
   test('names clocks as the rest of the page does', () => {
     expect([60, 0, -300, 330, -210].map(zoneClock)).toEqual([
       'UTC+1',
