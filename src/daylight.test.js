@@ -40,6 +40,34 @@ describe('the length of the day against published values', () => {
     expect(Math.abs(sinceTurn * 60 - 176)).toBeLessThan(3);
   });
 
+  // Near the equator days are long around both solstices, and only one of those
+  // is the longest.
+  test.each([-1, 0, 0.5, 1.35])(
+    'has one longest and one shortest day at most, at %f°',
+    lat => {
+      const place = { lat, lng: 0 };
+      const days = Array.from({ length: 365 }, (_, i) => {
+        const day = noon('2027-01-01') + i * 86400000;
+        return dayLengthTrend(day, place);
+      });
+      const lengths = days.map(({ length }) => length);
+      for (const [turn, extreme] of [
+        ['longest', Math.max(...lengths)],
+        ['shortest', Math.min(...lengths)]
+      ]) {
+        const named = days.filter(trend => trend.turn === turn);
+        expect(named.length).toBeLessThan(2);
+        for (const { length } of named) expect(length).toBe(extreme);
+      }
+      // Nor is any day compared with a turn that wasn't the longest or shortest.
+      for (const { length, change, sinceTurn } of days) {
+        if (sinceTurn === null) continue;
+        const extreme = (change > 0 ? Math.min : Math.max)(...lengths);
+        expect(Math.abs(length - sinceTurn - extreme)).toBeLessThan(0.02);
+      }
+    }
+  );
+
   // timeanddate.com for Tromsø: first sunrise 15 January 2027, first sunset
   // after the midnight sun 26 July 2026.
   test('knows when a polar night and a midnight sun end', () => {
