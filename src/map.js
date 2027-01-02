@@ -88,15 +88,29 @@ export const createMap = (element, { center, onPick, places = [] }) => {
   marker.on('dragend', () => pick(marker.getLatLng()));
   map.on('click', event => pick(event.latlng));
 
-  const setLocation = (coordinates, { recenter = false } = {}) => {
-    marker.setLatLng(toLatLng(coordinates));
+  // The map goes on past the date line, where every longitude comes back 360°
+  // further on. The pin and its zone belong in the copy that is in view.
+  let location = center;
+  let drawn = null;
+  const place = () => {
+    const { lat, lng } = location;
+    const shift = 360 * Math.round((map.getCenter().lng - lng) / 360);
+    if (drawn?.location === location && drawn.shift === shift) return;
+    drawn = { location, shift };
 
-    const zone = getTimezone(coordinates);
+    marker.setLatLng([lat, lng + shift]);
+    const zone = getTimezone(location);
     band.setBounds([
-      [-POLE, zone.west],
-      [POLE, zone.east]
+      [-POLE, zone.west + shift],
+      [POLE, zone.east + shift]
     ]);
-    centralMeridian.setLatLngs(meridianPath(zone.center));
+    centralMeridian.setLatLngs(meridianPath(zone.center + shift));
+  };
+  map.on('move', place);
+
+  const setLocation = (coordinates, { recenter = false } = {}) => {
+    location = coordinates;
+    place();
 
     if (recenter) {
       map.setView(toLatLng(coordinates), map.getZoom(), {
