@@ -8,32 +8,47 @@ const add = (tag, attributes, place) =>
       ...attributes,
       crossOrigin: '',
       onload: resolve,
-      onerror: () => reject(new Error(`${tag} from ${BASE} did not load`))
+      onerror: () => {
+        element.remove();
+        reject(new Error(`${tag} from ${BASE} did not load`));
+      }
     });
     place(element);
   });
 
-let loading = null;
+// Loads once, unless that fails: then whoever asks next tries again. The first
+// try comes long before anybody needs the map, maybe while the network is away.
+const once = load => {
+  let loading = null;
+  return () =>
+    (loading ??= load().catch(error => {
+      loading = null;
+      throw error;
+    }));
+};
 
-/** Resolves when `window.L` and its styles are there. Asked twice, loads once. */
-export const loadLeaflet = () =>
-  (loading ??= Promise.all([
-    add(
-      'link',
-      {
-        rel: 'stylesheet',
-        href: `${BASE}leaflet.css`,
-        integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='
-      },
-      // Ahead of the page's own styles, which restyle it (map.css)
-      link => document.querySelector('link[rel="stylesheet"]').before(link)
-    ),
-    add(
-      'script',
-      {
-        src: `${BASE}leaflet.js`,
-        integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='
-      },
-      script => document.head.append(script)
-    )
-  ]));
+const loadStyles = once(() =>
+  add(
+    'link',
+    {
+      rel: 'stylesheet',
+      href: `${BASE}leaflet.css`,
+      integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY='
+    },
+    // Ahead of the page's own styles, which restyle it (map.css)
+    link => document.querySelector('link[rel="stylesheet"]').before(link)
+  )
+);
+const loadScript = once(() =>
+  add(
+    'script',
+    {
+      src: `${BASE}leaflet.js`,
+      integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo='
+    },
+    script => document.head.append(script)
+  )
+);
+
+/** Resolves when `window.L` and its styles are there. */
+export const loadLeaflet = () => Promise.all([loadStyles(), loadScript()]);
