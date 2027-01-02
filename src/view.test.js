@@ -137,4 +137,16 @@ describe('describeDeviceClock', () => {
       /UTC\+02:00.*sun is 51 min \d+ s behind/
     );
   });
+
+  // Tonga's sun is most of a day behind UTC, and its clocks are 13 hours ahead.
+  test('compares by the time of day where the date line bends', () => {
+    const at = new Date('2027-01-02T00:00:00Z');
+    const tonga = getExactTime({ lat: -21.13, lng: -175.2 }, at);
+    expect(describeDeviceClock(tonga, 780)).toMatch(
+      /UTC\+13:00.*sun is 44 min \d+ s behind/
+    );
+    // Samoa's clocks read the same as those of its zone, a day later.
+    const samoa = getExactTime({ lat: -13.83, lng: -171.77 }, at);
+    expect(describeDeviceClock(samoa, 780)).toBe('');
+  });
 });

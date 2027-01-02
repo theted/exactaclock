@@ -96,6 +96,9 @@ describe('the dial in words', () => {
     expect(describeDial(paris, 60)).toContain('are turned 51 minutes');
     // A phone still on Tokyo time says nothing about Paris.
     expect(clockOffset(paris, 540)).toBe(0);
+    // Tonga keeps UTC+13, which reads the same as UTC-11 and not as its zone.
+    const tonga = getExactTime({ lat: -21.13, lng: -175.2 });
+    expect(clockOffset(tonga, 780)).toBe(-660);
   });
 });
 

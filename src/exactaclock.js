@@ -70,6 +70,15 @@ export const getClosestTimezones = coordinates => {
 export const getSolarOffsetMinutes = coordinates =>
   normalizeCoordinates(coordinates).lng * MINUTES_PER_DEGREE;
 
+const MINUTES_PER_DAY = 24 * 60;
+
+// The same clock face counted from the other side of the date line, if that is
+// nearer to the sun: Tonga's UTC+13 is UTC-11, seen from its longitude.
+export const nearSunOffset = (offsetMinutes, solarOffsetMinutes) =>
+  offsetMinutes -
+  MINUTES_PER_DAY *
+    Math.round((offsetMinutes - solarOffsetMinutes) / MINUTES_PER_DAY);
+
 // How far mean solar time runs ahead of (+) or behind (-) the nominal
 // zone's clock. Zero on the central meridian, ±30 min at the zone edges.
 export const getAdjustmentMinutes = coordinates => {

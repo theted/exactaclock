@@ -3,6 +3,7 @@
 
 import { MINUTES_PER_DEGREE } from './constants.js';
 import { describeDayLength } from './daylight.js';
+import { nearSunOffset } from './exactaclock.js';
 import {
   formatClock,
   formatDuration,
@@ -52,11 +53,12 @@ const FARTHEST_CLOCK = 200;
 export const clockOffset = (
   { timezone, solarOffsetMinutes },
   deviceOffset = null
-) =>
-  deviceOffset !== null &&
-  Math.abs(deviceOffset - solarOffsetMinutes) < FARTHEST_CLOCK
-    ? deviceOffset
-    : timezone.offset * 60;
+) => {
+  const zone = timezone.offset * 60;
+  if (deviceOffset === null) return zone;
+  const offset = nearSunOffset(deviceOffset, solarOffsetMinutes);
+  return Math.abs(offset - solarOffsetMinutes) < FARTHEST_CLOCK ? offset : zone;
+};
 
 // How far the dial's own clock is ahead of UTC, for each of the choices.
 export const dialOffset = (choice, clock, { solarOffsetMinutes }) =>
