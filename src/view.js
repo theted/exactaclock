@@ -6,6 +6,7 @@ import {
 } from './charts.js';
 import { dayOfYear, daysInYear } from './date.js';
 import { describeDayLength } from './daylight.js';
+import { nearSunOffset } from './exactaclock.js';
 import {
   formatClock,
   formatCoordinates,
@@ -92,9 +93,9 @@ export const describeDeviceClock = (
   { timezone, solarOffsetMinutes, equationOfTimeMinutes },
   deviceOffsetMinutes
 ) => {
-  if (deviceOffsetMinutes === timezone.offset * 60) return '';
-  const difference =
-    solarOffsetMinutes + equationOfTimeMinutes - deviceOffsetMinutes;
+  const offset = nearSunOffset(deviceOffsetMinutes, solarOffsetMinutes);
+  if (offset === timezone.offset * 60) return '';
+  const difference = solarOffsetMinutes + equationOfTimeMinutes - offset;
   const gap = isZero(difference)
     ? 'in step with'
     : `${formatDuration(difference)} ${difference > 0 ? 'ahead of' : 'behind'}`;

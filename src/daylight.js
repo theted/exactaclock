@@ -25,16 +25,29 @@ export const endOfPolar = (day, coordinates) => {
   return null;
 };
 
-// The length of the last day before this one on which the days stopped getting
-// shorter (or longer) and turned.
+// The last day before this one on which the days stopped getting shorter (or
+// longer) and turned.
 const lastTurn = (day, coordinates, isGrowing) => {
-  let length = dayLength(day, coordinates);
+  let turn = { day, length: dayLength(day, coordinates) };
   for (let i = 1; i <= DAYS_PER_YEAR; i += 1) {
-    const before = dayLength(day - i * MS_PER_DAY, coordinates);
-    if (isGrowing ? before >= length : before <= length) break;
-    length = before;
+    const before = day - i * MS_PER_DAY;
+    const length = dayLength(before, coordinates);
+    if (isGrowing ? length >= turn.length : length <= turn.length) break;
+    turn = { day: before, length };
   }
-  return length;
+  return turn;
+};
+
+// Near the equator the days turn four times a year, so a day on which they do
+// isn't always the longest or the shortest. This looks half a year both ways.
+const isExtreme = ({ day, length }, coordinates, isShortest) => {
+  for (let i = 1; i <= DAYS_PER_YEAR / 2; i += 1) {
+    for (const other of [day - i * MS_PER_DAY, day + i * MS_PER_DAY]) {
+      const difference = dayLength(other, coordinates) - length;
+      if (isShortest ? difference < 0 : difference > 0) return false;
+    }
+  }
+  return true;
 };
 
 export const dayLengthTrend = (day, coordinates) => {
@@ -42,18 +55,26 @@ export const dayLengthTrend = (day, coordinates) => {
     dayLength(day + i * MS_PER_DAY, coordinates)
   );
   const change = length - before;
-  const turn =
+  const turning =
     change < 0 && after > length
       ? 'shortest'
       : change > 0 && after < length
         ? 'longest'
         : null;
+  const isGrowing = change > 0;
+  const last = lastTurn(day, coordinates, isGrowing);
   return {
     length,
     before,
     change,
-    turn,
-    sinceTurn: length - lastTurn(day, coordinates, change > 0)
+    turn:
+      turning && isExtreme({ day, length }, coordinates, turning === 'shortest')
+        ? turning
+        : null,
+    // Null when the last turn wasn't the shortest (or longest) day.
+    sinceTurn: isExtreme(last, coordinates, isGrowing)
+      ? length - last.length
+      : null
   };
 };
 
@@ -100,6 +121,7 @@ export const describeDayLength = (day, coordinates) => {
   const isGrowing = change > 0;
   const more = isGrowing ? 'more' : 'less';
   const first = `${light}, ${formatSpan(change)} ${more} than the day before`;
+  if (sinceTurn === null) return `${first}.`;
   const turned = length - sinceTurn;
   if (turned <= 0 || turned >= 24 * 60) return `${first}.`;
   return `${first} and ${formatSpan(sinceTurn)} ${more} than on the ${isGrowing ? 'shortest' : 'longest'} day.`;

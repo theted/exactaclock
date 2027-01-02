@@ -3,6 +3,7 @@
 
 import { MINUTES_PER_DEGREE } from './constants.js';
 import { describeDayLength } from './daylight.js';
+import { nearSunOffset } from './exactaclock.js';
 import {
   formatClock,
   formatDuration,
@@ -10,7 +11,12 @@ import {
   formatPlace,
   keepUnits
 } from './format.js';
-import { getSunEvents, getSunPosition } from './sun.js';
+import {
+  getSunAltitude,
+  getSunEvents,
+  getSunPosition,
+  HORIZON_ALTITUDE
+} from './sun.js';
 import { createDial, gnomonShadow } from './sundial.js';
 import { drawDial, drawSheet } from './sundial-draw.js';
 
@@ -47,11 +53,12 @@ const FARTHEST_CLOCK = 200;
 export const clockOffset = (
   { timezone, solarOffsetMinutes },
   deviceOffset = null
-) =>
-  deviceOffset !== null &&
-  Math.abs(deviceOffset - solarOffsetMinutes) < FARTHEST_CLOCK
-    ? deviceOffset
-    : timezone.offset * 60;
+) => {
+  const zone = timezone.offset * 60;
+  if (deviceOffset === null) return zone;
+  const offset = nearSunOffset(deviceOffset, solarOffsetMinutes);
+  return Math.abs(offset - solarOffsetMinutes) < FARTHEST_CLOCK ? offset : zone;
+};
 
 // How far the dial's own clock is ahead of UTC, for each of the choices.
 export const dialOffset = (choice, clock, { solarOffsetMinutes }) =>
@@ -93,6 +100,11 @@ export const describeReading = (
   { now, coordinates, equationOfTimeMinutes },
   { choice, clock: wall, offset, isUp, isOnPlate = true, day }
 ) => {
+  // The sun is up from when its upper edge is, and throws a shadow on a level
+  // plate once its middle is: minutes later, or all of a short arctic day.
+  if (!isUp && getSunAltitude(now, coordinates) > HORIZON_ALTITUDE) {
+    return 'The sun is up, but too low to throw a shadow on the plate.';
+  }
   if (!isUp) {
     return `The sun is down, so there is no shadow to read. ${whenItRises(day, coordinates, now, wall)}`;
   }
